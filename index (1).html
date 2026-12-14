@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-Study 365 | 中·英·韩三语韩语学习助手</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-kr { font-family: 'Noto Sans KR', sans-serif; }
+    .font-zh { font-family: 'Noto Sans SC', sans-serif; }
+    
+    /* 3D Flip Card */
+    .perspective { perspective: 1200px; }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Audio Wave Animation */
+    @keyframes pulse-bar {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+    .speaking .bar-1 { animation: pulse-bar 0.6s infinite ease-in-out; }
+    .speaking .bar-2 { animation: pulse-bar 0.6s infinite ease-in-out 0.15s; }
+    .speaking .bar-3 { animation: pulse-bar 0.6s infinite ease-in-out 0.3s; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-sm">
+          한
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight flex items-center gap-1.5">
+            <span>K-Study 365</span>
+            <span id="badge-subtitle" class="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">中·英·韩三语</span>
+          </h1>
+          <p id="header-desc" class="text-xs text-slate-500">专为中文与英语学习者打造的韩语实战工具</p>
+        </div>
+      </div>
+
+      <!-- Language Mode Switcher + Deploy Guide -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group">
+          <button onclick="setUiLang('zh')" id="lang-btn-zh" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            🇨🇳 中文学韩语
+          </button>
+          <button onclick="setUiLang('en')" id="lang-btn-en" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            🇺🇸 Learn Korean
+          </button>
+          <button onclick="setUiLang('ko')" id="lang-btn-ko" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all">
+            🇰🇷 한국어·다국어
+          </button>
+        </div>
+
+        <button onclick="toggleDeployModal(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span id="btn-deploy-text">GitHub部署</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- Progress & Audio Speed Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="w-full sm:w-auto flex-1">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+          <span id="progress-label">学习进度 (已掌握)</span>
+          <span id="progress-count" class="text-indigo-600">0 / 42 (0%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-center">
+        <span id="speed-label" class="text-xs font-medium text-slate-500">语速:</span>
+        <button onclick="setSpeechRate(1.0)" id="rate-1.0" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">1.0x</button>
+        <button onclick="setSpeechRate(0.65)" id="rate-0.65" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">0.65x</button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="grid grid-cols-4 gap-2 mb-5">
+      <button onclick="setTab('flashcard')" id="tab-flashcard" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>🗂️</span> <span id="tab-label-flashcard">抽认卡</span>
+      </button>
+      <button onclick="setTab('quiz')" id="tab-quiz" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>🎯</span> <span id="tab-label-quiz">复习测验</span>
+      </button>
+      <button onclick="setTab('list')" id="tab-list" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>📖</span> <span id="tab-label-list">全部词汇</span>
+      </button>
+      <button onclick="setTab('bookmarks')" id="tab-bookmarks" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>⭐</span> <span id="tab-label-bookmarks">生词本</span>
+        <span id="bookmark-badge" class="ml-0.5 px-1.5 py-0.2 bg-amber-100 text-amber-800 rounded-full text-[11px]">0</span>
+      </button>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div id="category-bar" class="flex items-center gap-2 overflow-x-auto pb-2 mb-5 no-scrollbar">
+      <!-- Dynamically populated -->
+    </div>
+
+    <!-- VIEW 1: FLASHCARD -->
+    <section id="view-flashcard" class="space-y-4">
+      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+        <span id="card-counter">1 / 42</span>
+        <span id="card-hint-key">点击卡片翻转 · 快捷键: 空格翻转 / ← → 切换</span>
+      </div>
+
+      <!-- 3D Card Container -->
+      <div class="perspective w-full max-w-2xl mx-auto">
+        <div id="flashcard-inner" onclick="flipCard()" class="preserve-3d relative w-full min-h-[340px] sm:min-h-[370px] cursor-pointer">
+          
+          <!-- FRONT -->
+          <div class="backface-hidden absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="card-cat-front" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">问候基础</span>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                <button onclick="toggleLearnedCurrent()" id="btn-learned-front" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition">
+                  ✓ 已掌握
+                </button>
+                <button onclick="toggleBookmarkCurrent()" id="btn-bookmark-front" class="p-1.5 rounded-lg border border-slate-200 hover:bg-amber-50 text-lg leading-none transition" title="Bookmark">
+                  ☆
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center my-auto py-4">
+              <div id="front-main-text" class="font-kr text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-3">
+                안녕하세요
+              </div>
+              <div id="front-sub-text" class="text-sm sm:text-base font-medium text-indigo-600 mb-5">
+                an-nyeong-ha-se-yo
+              </div>
+
+              <!-- Audio Buttons on Front -->
+              <div class="flex items-center justify-center gap-2 flex-wrap" onclick="event.stopPropagation()">
+                <button onclick="speakCurrent('ko')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                  <span>🔊</span> <span id="btn-listen-ko">韩语发音 (KR)</span>
+                </button>
+                <button onclick="speakCurrent('zh')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <span>🇨🇳</span> <span>中文</span>
+                </button>
+                <button onclick="speakCurrent('en')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <span>🇺🇸</span> <span>EN</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center text-xs text-slate-400" id="tap-to-flip-front">
+              点击卡片查看释义与用法提示 ↻
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="backface-hidden rotate-y-180 absolute inset-0 bg-slate-900 text-white rounded-3xl border-2 border-slate-800 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span id="card-cat-back" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300">问候基础</span>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                <button onclick="speakCurrent('ko')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                  🔊 KR
+                </button>
+                <button onclick="speakCurrent('zh')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                  🇨🇳 ZH
+                </button>
+                <button onclick="speakCurrent('en')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                  🇺🇸 EN
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-4 my-auto py-2">
+              <div class="border-b border-slate-800 pb-3">
+                <div class="text-xs text-slate-400 mb-1">🇰🇷 한국어 (Korean)</div>
+                <div id="back-ko" class="font-kr text-2xl sm:text-3xl font-bold text-white">안녕하세요</div>
+                <div id="back-ko-rom" class="text-xs text-indigo-300 mt-0.5">an-nyeong-ha-se-yo</div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-slate-800/70 rounded-2xl p-3">
+                  <div class="text-[11px] text-slate-400 mb-0.5">🇨🇳 中文释义 & 拼音</div>
+                  <div id="back-zh" class="font-zh text-lg font-bold text-amber-300">你好</div>
+                  <div id="back-pinyin" class="text-xs text-slate-300">nǐ hǎo</div>
+                </div>
+                <div class="bg-slate-800/70 rounded-2xl p-3">
+                  <div class="text-[11px] text-slate-400 mb-0.5">🇺🇸 English Meaning</div>
+                  <div id="back-en" class="text-base sm:text-lg font-bold text-emerald-300">Hello / Good day</div>
+                </div>
+              </div>
+
+              <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-3">
+                <div id="back-tip-label" class="text-[11px] font-semibold text-indigo-300 mb-0.5">💡 发音与文化贴士</div>
+                <p id="back-tip" class="text-xs sm:text-sm text-slate-200 leading-relaxed">韩语最常用的敬语问候，任何时间段都可以使用。</p>
+              </div>
+            </div>
+
+            <div class="text-center text-xs text-slate-500" id="tap-to-flip-back">
+              点击返回正面 ↺
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Flashcard Navigation Controls -->
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-3 pt-2">
+        <button onclick="prevCard()" class="flex-1 py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-sm shadow-sm transition">
+          ← <span id="btn-prev-text">上一个</span>
+        </button>
+        <button onclick="shuffleCards()" class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-semibold text-sm shadow-sm transition" title="Shuffle">
+          🔀
+        </button>
+        <button onclick="nextCard()" class="flex-1 py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+          <span id="btn-next-text">下一个</span> →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="view-quiz" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+          <span id="quiz-type-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">听力与释义测验</span>
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">🔥 <span id="quiz-streak-label">连胜</span>: <span id="quiz-streak">0</span></span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">✓ <span id="quiz-score">0</span>/<span id="quiz-total">0</span></span>
+          </div>
+        </div>
+
+        <div class="text-center mb-6">
+          <p id="quiz-prompt-label" class="text-xs text-slate-500 mb-2">听韩语发音或看韩文，选择正确的意思：</p>
+          <div id="quiz-question" class="font-kr text-3xl sm:text-4xl font-black text-slate-900 mb-2">감사합니다</div>
+          <div id="quiz-sub" class="text-sm text-indigo-600 font-medium mb-4">gam-sa-ham-ni-da</div>
+          <button onclick="speakQuizAudio()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <span>🔊</span> <span id="quiz-listen-btn">再听一遍</span>
+          </button>
+        </div>
+
+        <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-5">
+          <!-- Options injected here -->
+        </div>
+
+        <div id="quiz-feedback" class="hidden rounded-2xl p-4 mb-4 text-sm"></div>
+
+        <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="hidden w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          <span id="quiz-next-text">下一题</span> →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALL VOCABULARY LIST -->
+    <section id="view-list" class="hidden space-y-4">
+      <div class="relative">
+        <input type="text" id="search-input" oninput="renderVocabList()" placeholder="搜索韩文、罗马音、中文、拼音或英文..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm" />
+        <span class="absolute left-3.5 top-3.5 text-slate-400">🔍</span>
+      </div>
+      <div id="vocab-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Cards injected here -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: BOOKMARKS -->
+    <section id="view-bookmarks" class="hidden space-y-4">
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="bm-title" class="font-bold text-amber-900 text-sm">⭐ 我的生词本</h3>
+          <p id="bm-desc" class="text-xs text-amber-700">收藏难记的韩语表达，随时开启专属复习模式。</p>
+        </div>
+        <button onclick="studyBookmarksInFlashcard()" id="btn-study-bm" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+          用生词本抽认卡复习 →
+        </button>
+      </div>
+      <div id="bookmarks-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Bookmarked cards injected here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- GitHub Pages Deploy Modal -->
+  <div id="deploy-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modal-title" class="text-lg font-black text-slate-900">🚀 1分钟部署到 GitHub Pages</h2>
+        <button onclick="toggleDeployModal(false)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <ol id="modal-steps" class="space-y-3 text-sm text-slate-600 list-decimal list-inside mb-5 leading-relaxed">
+        <li>登录 <strong>GitHub</strong>，点击右上角 <strong>+ → New repository</strong>，创建一个新仓库（例如 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">korean-study</code>）。</li>
+        <li>点击 <strong>uploading an existing file</strong>，将下载的 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">index.html</code> 拖入并点击 <strong>Commit changes</strong>。</li>
+        <li>进入仓库的 <strong>Settings → Pages</strong>，在 <strong>Branch</strong> 下拉框中选择 <code class="bg-slate-100 px-1.5 py-0.5 rounded">main</code> 并点击 <strong>Save</strong>。</li>
+        <li>等待约 1 分钟，刷新页面即可获得专属网址，手机和电脑随时打开学习！</li>
+      </ol>
+      <button onclick="toggleDeployModal(false)" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+        知道了 / Got it
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 42 Practical Korean-Chinese-English Phrases
+    const VOCAB_DATA = [
+      // 1. Greetings & Basics (问候基础)
+      { id: 1, cat: 'greetings', ko: '안녕하세요', koRom: 'an-nyeong-ha-se-yo', zh: '你好', pinyin: 'nǐ hǎo', en: 'Hello / Good day', tip_zh: '韩语最标准的敬语问候，早中晚及初次见面均可使用。', tip_en: 'Standard polite greeting used at any time of day.', tip_ko: '가장 기본적인 높임말 인사로 시간과 관계없이 사용합니다.' },
+      { id: 2, cat: 'greetings', ko: '감사합니다', koRom: 'gam-sa-ham-ni-da', zh: '谢谢', pinyin: 'xiè xie', en: 'Thank you', tip_zh: '正式且礼貌的感谢表达；对朋友可以说 고마워요 (go-ma-wo-yo)。', tip_en: 'Formal polite thanks. Use 고마워요 (go-ma-wo-yo) for casual polite.', tip_ko: '격식 있는 감사 표현이며, 친근한 표현은 "고마워요"입니다.' },
+      { id: 3, cat: 'greetings', ko: '죄송합니다', koRom: 'joe-song-ham-ni-da', zh: '对不起', pinyin: 'duì bu qǐ', en: 'I am sorry', tip_zh: '正式道歉用语；借过或轻微打扰时常用 실례합니다 (sil-lye-ham-ni-da)。', tip_en: 'Formal apology. For "Excuse me", say 실례합니다 (sil-lye-ham-ni-da).', tip_ko: '정중한 사과 표현이며, 길을 비켜달라고 할 때는 "실례합니다"를 씁니다.' },
+      { id: 4, cat: 'greetings', ko: '괜찮아요', koRom: 'gwaen-cha-na-yo', zh: '没关系 / 可以', pinyin: 'méi guān xi / kě yǐ', en: 'It is okay / No problem', tip_zh: '既可以表示“没关系”，也可以用来婉拒（不用了，谢谢）。', tip_en: 'Means both "It's okay" and a polite "No, thank you".', tip_ko: '사과를 받아줄 때나 정중히 거절할 때 모두 활용됩니다.' },
+      { id: 5, cat: 'greetings', ko: '네 / 아니요', koRom: 'ne / a-ni-yo', zh: '是的 / 不是', pinyin: 'shì de / bú shì', en: 'Yes / No', tip_zh: '韩语中 네 (ne) 不仅表示“是”，在对话中也常作“嗯，我在听”的回应。', tip_en: '네 (ne) also works as "I see / I'm listening" in conversation.', tip_ko: '"네"는 긍정 외에도 상대방의 말을 잘 듣고 있다는 추임새로 자주 쓰입니다.' },
+      { id: 6, cat: 'greetings', ko: '만나서 반갑습니다', koRom: 'man-na-seo ban-gap-seum-ni-da', zh: '很高兴见到你', pinyin: 'hěn gāo xìng jiàn dào nǐ', en: 'Nice to meet you', tip_zh: '初次见面自我介绍时的必备礼貌用语。', tip_en: 'Essential polite phrase when meeting someone for the first time.', tip_ko: '초면에 자기소개를 할 때 꼭 쓰는 정중한 인사입니다.' },
+      { id: 7, cat: 'greetings', ko: '한국어 잘 못해요', koRom: 'han-gu-geo jal mo-tae-yo', zh: '我韩语说得不好', pinyin: 'wǒ hán yǔ shuō de bù hǎo', en: 'I do not speak Korean well', tip_zh: '在韩国旅行遇到沟通困难时非常实用的开场白。', tip_en: 'Very useful phrase when you need people to speak slowly.', tip_ko: '한국어가 서툴러 천천히 말해달라고 부탁하기 전 쓰기 좋습니다.' },
+
+      // 2. Dining & Cafe (餐厅咖啡)
+      { id: 8, cat: 'dining', ko: '메뉴판 좀 주세요', koRom: 'me-nyu-pan jom ju-se-yo', zh: '请给我菜单', pinyin: 'qǐng gěi wǒ cài dān', en: 'Please give me the menu', tip_zh: '“请给我……”的万能句型：[名词] + 좀 주세요。', tip_en: 'Universal pattern: [Noun] + 좀 주세요 = "Please give me [Noun]".', tip_ko: '"~ 좀 주세요"는 식당이나 카페에서 무언가를 요청할 때 쓰는 만능 패턴입니다.' },
+      { id: 9, cat: 'dining', ko: '이거 주세요', koRom: 'i-geo ju-se-yo', zh: '请给我这个', pinyin: 'qǐng gěi wǒ zhè ge', en: 'Please give me this one', tip_zh: '指着菜单点餐时最简单高效的表达。', tip_en: 'The easiest way to order while pointing at a menu.', tip_ko: '메뉴판을 가리키며 주문할 때 가장 간단하고 정확한 표현입니다.' },
+      { id: 10, cat: 'dining', ko: '물 좀 주세요', koRom: 'mul jom ju-se-yo', zh: '请给我点水', pinyin: 'qǐng gěi wǒ diǎn shuǐ', en: 'Please give me some water', tip_zh: '韩国餐厅多数提供免费凉水，有时是自助饮水机 (셀프)。', tip_en: 'Water is free in Korean restaurants, often self-service (셀프).', tip_ko: '한국 식당은 보통 물이 무료이며 "물 셀프"라고 적혀 있으면 직접 가져옵니다.' },
+      { id: 11, cat: 'dining', ko: '맵지 않게 해주세요', koRom: 'maep-ji an-ke hae-ju-se-yo', zh: '请不要做辣', pinyin: 'qǐng bú yào zuò là', en: 'Please make it not spicy', tip_zh: '不能吃辣的朋友点餐必背！稍微辣一点是 덜 맵게 해주세요。', tip_en: 'Must-know if you can't eat spicy food! "Less spicy" is 덜 맵게.', tip_ko: '매운 음식을 못 먹는 외국인 학습자에게 필수적인 요청 표현입니다.' },
+      { id: 12, cat: 'dining', ko: '정말 맛있어요!', koRom: 'jeong-mal ma-si-sseo-yo', zh: '真的很好吃！', pinyin: 'zhēn de hěn hǎo chī', en: 'It is really delicious!', tip_zh: '注意连音：맛있어요 读作 [마시써요 ma-si-sseo-yo]。', tip_en: 'Liaison rule: 맛있어요 is pronounced [ma-si-sseo-yo].', tip_ko: '연음 법칙이 적용되어 [마시써요]로 발음됩니다.' },
+      { id: 13, cat: 'dining', ko: '아이스 아메리카노 한 잔 주세요', koRom: 'a-i-seu a-me-ri-ka-no han jan ju-se-yo', zh: '请给我一杯冰美式', pinyin: 'qǐng gěi wǒ yì bēi bīng měi shì', en: 'One iced Americano, please', tip_zh: '韩国咖啡文化代表“冰美式”，口语常简称为 아아 (A-A)。', tip_en: 'Iced Americano is Korea's national drink, nicknamed 아아 (A-A).', tip_ko: '한국 카페에서 가장 많이 주문하는 음료로 줄여서 "아아"라고도 합니다.' },
+      { id: 14, cat: 'dining', ko: '계산해 주세요', koRom: 'gye-san-hae ju-se-yo', zh: '请结账', pinyin: 'qǐng jié zhàng', en: 'Check / Bill, please', tip_zh: '韩国餐厅通常在吃完饭后走到门口收银台结账。', tip_en: 'In Korea, you usually pay at the counter near the exit after eating.', tip_ko: '한국 식당은 대부분 식사 후 출구 쪽 카운터에서 결제합니다.' },
+
+      // 3. Shopping & Payment (购物支付)
+      { id: 15, cat: 'shopping', ko: '이거 얼마예요?', koRom: 'i-geo eol-ma-ye-yo', zh: '这个多少钱？', pinyin: 'zhè ge duō shǎo qián', en: 'How much is this?', tip_zh: '购物询问价格的核心句型，实用度满分。', tip_en: 'The most essential phrase for asking prices while shopping.', tip_ko: '쇼핑할 때 가격을 묻는 가장 기본적이고 필수적인 문장입니다.' },
+      { id: 16, cat: 'shopping', ko: '좀 깎아 주세요', koRom: 'jom kka-kka ju-se-yo', zh: '请便宜一点吧', pinyin: 'qǐng pián yi yì diǎn ba', en: 'Please give me a discount', tip_zh: '在传统市场（如广藏市场、南大门市场）买东西时可以尝试讲价。', tip_en: 'Useful at traditional markets like Gwangjang or Namdaemun.', tip_ko: '전통시장이나 길거리 상점에서 흥정할 때 유용하게 쓸 수 있습니다.' },
+      { id: 17, cat: 'shopping', ko: '카드 돼요?', koRom: 'ka-deu dwae-yo', zh: '可以刷卡吗？', pinyin: 'kě yǐ shuā kǎ ma', en: 'Do you accept credit cards?', tip_zh: '韩国信用卡普及率极高，几乎所有商店都支持刷卡。', tip_en: 'Credit/debit cards are accepted almost everywhere in Korea.', tip_ko: '한국은 카드 결제가 보편화되어 있어 거의 모든 곳에서 가능합니다.' },
+      { id: 18, cat: 'shopping', ko: '봉투 필요 없어요', koRom: 'bong-tu pi-ryo eop-seo-yo', zh: '不需要袋子', pinyin: 'bù xū yào dài zi', en: 'I do not need a bag', tip_zh: '韩国便利店和超市塑料袋需要额外付费，店员常问 봉투 필요하세요?。', tip_en: 'Plastic bags cost extra in Korea; cashiers often ask this.', tip_ko: '편의점이나 마트에서 직원이 "봉투 필요하세요?"라고 물을 때 답하는 표현입니다.' },
+      { id: 19, cat: 'shopping', ko: '입어 봐도 돼요?', koRom: 'i-beo bwa-do dwae-yo', zh: '可以试穿吗？', pinyin: 'kě yǐ shì chuān ma', en: 'May I try this on?', tip_zh: '买衣服时的常用句；试鞋则是 신어 봐도 돼요? (si-neo bwa-do dwae-yo)。', tip_en: 'For clothes. For shoes, say 신어 봐도 돼요? (si-neo bwa-do dwae-yo).', tip_ko: '옷을 입어볼 때 쓰는 표현이며, 신발은 "신어 봐도 돼요?"라고 합니다.' },
+      { id: 20, cat: 'shopping', ko: '새 걸로 주세요', koRom: 'sae geol-lo ju-se-yo', zh: '请给我新的', pinyin: 'qǐng gěi wǒ xīn de', en: 'Please give me a new one', tip_zh: '不想买展示样品时，请店员拿未拆封的新品。', tip_en: 'Ask for an unopened item instead of the display sample.', tip_ko: '진열 상품 대신 포장이 뜯기지 않은 새 상품을 요청할 때 씁니다.' },
+      { id: 21, cat: 'shopping', ko: '영수증 주세요', koRom: 'yeong-su-jeung ju-se-yo', zh: '请给我小票 / 收据', pinyin: 'qǐng gěi wǒ xiǎo piào', en: 'Please give me the receipt', tip_zh: '办理退税 (텍스 리펀) 或退换货时务必保留小票。', tip_en: 'Keep your receipt for tax refunds (텍스 리펀) or exchanges.', tip_ko: '면세 환급(Tax Refund)이나 교환·환불을 위해 영수증을 요청할 때 씁니다.' },
+
+      // 4. Travel & Directions (旅行交通)
+      { id: 22, cat: 'travel', ko: '화장실이 어디예요?', koRom: 'hwa-jang-si-ri eo-di-ye-yo', zh: '洗手间在哪里？', pinyin: 'xǐ shǒu jiān zài nǎ lǐ', en: 'Where is the restroom?', tip_zh: '出门在外第一刚需句型！[地点] + 이/가 어디예요?。', tip_en: 'Top survival phrase! Pattern: [Place] + 이/가 어디예요?', tip_ko: '여행 중 가장 급하게 찾게 되는 장소인 화장실을 묻는 필수 표현입니다.' },
+      { id: 23, cat: 'travel', ko: '지하철역이 어디예요?', koRom: 'ji-ha-cheol-lyeo-gi eo-di-ye-yo', zh: '地铁站在哪里？', pinyin: 'dì tiě zhàn zài nǎ lǐ', en: 'Where is the subway station?', tip_zh: '注意发音：지하철역 发生流音化，读作 [지하철력 ji-ha-cheol-lyeok]。', tip_en: 'Pronunciation tip: 지하철역 sounds like [ji-ha-cheol-lyeok].', tip_ko: '발음 주의: "지하철역"은 유음화가 일어나 [지하철력]으로 소리 납니다.' },
+      { id: 24, cat: 'travel', ko: '여기 세워 주세요', koRom: 'yeo-gi se-wo ju-se-yo', zh: '请在这里停车', pinyin: 'qǐng zài zhè lǐ tíng chē', en: 'Please stop here', tip_zh: '乘坐出租车到达目的地时对司机说的话。', tip_en: 'Tell the taxi driver when you want to get off.', tip_ko: '택시를 타고 목적지에 도착했을 때 기사님께 내리겠다고 말하는 표현입니다.' },
+      { id: 25, cat: 'travel', ko: '얼마나 걸려요?', koRom: 'eol-ma-na geol-lyeo-yo', zh: '需要多长时间？', pinyin: 'xū yào duō cháng shí jiān', en: 'How long does it take?', tip_zh: '问路或打车时询问预计花费时间的常用表达。', tip_en: 'Commonly used when asking travel duration to a destination.', tip_ko: '목적지까지 이동하는 데 걸리는 시간을 물어볼 때 사용합니다.' },
+      { id: 26, cat: 'travel', ko: '사진 좀 찍어 주세요', koRom: 'sa-jin jom jji-geo ju-se-yo', zh: '请帮我拍张照', pinyin: 'qǐng bāng wǒ pāi zhāng zhào', en: 'Please take a photo for me', tip_zh: '在景点请路人帮忙合影时的礼貌用语。', tip_en: 'Polite way to ask someone to take your picture at a landmark.', tip_ko: '여행지에서 다른 사람에게 사진 촬영을 부탁할 때 쓰는 표현입니다.' },
+      { id: 27, cat: 'travel', ko: '직진하세요', koRom: 'jik-jji-na-se-yo', zh: '请直走', pinyin: 'qǐng zhí zǒu', en: 'Please go straight', tip_zh: '问路时听懂方向关键词：직진 (直走), 오른쪽 (右边), 왼쪽 (左边)。', tip_en: 'Key direction words: 직진 (straight), 오른쪽 (right), 왼쪽 (left).', tip_ko: '길을 안내받을 때 자주 듣는 표현으로 "오른쪽/왼쪽으로 가세요"와 함께 쓰입니다.' },
+      { id: 28, cat: 'travel', ko: '와이파이 비밀번호가 뭐예요?', koRom: 'wa-i-pa-i bi-mil-beon-ho-ga mwo-ye-yo', zh: 'Wi-Fi密码是什么？', pinyin: 'Wi-Fi mì mǎ shì shén me', en: 'What is the Wi-Fi password?', tip_zh: '韩国咖啡厅和餐厅大多提供免费高速 Wi-Fi，小票底部也常印有密码。', tip_en: 'Cafes in Korea have free Wi-Fi; the password is often on the receipt.', tip_ko: '카페나 식당에서 무선 인터넷 비밀번호를 물어볼 때 유용합니다.' },
+
+      // 5. Emergency & Health (紧急求助)
+      { id: 29, cat: 'emergency', ko: '도와주세요!', koRom: 'do-wa-ju-se-yo', zh: '请帮帮我！', pinyin: 'qǐng bāng bang wǒ', en: 'Please help me!', tip_zh: '遇到任何紧急情况或迷路需要求助时大声说出这句话。', tip_en: 'Shout or say this clearly whenever you need urgent help.', tip_ko: '위급한 상황이나 도움이 필요할 때 즉시 외칠 수 있는 핵심 표현입니다.' },
+      { id: 30, cat: 'emergency', ko: '길을 잃었어요', koRom: 'gi-reul i-reo-sseo-yo', zh: '我迷路了', pinyin: 'wǒ mí lù le', en: 'I am lost', tip_zh: '迷路时向警察或路人求助，随后可出示酒店名片或地图。', tip_en: 'Say this to police or locals, then show your hotel address.', tip_ko: '길을 잃었을 때 주변 사람이나 경찰에게 상황을 알리는 문장입니다.' },
+      { id: 31, cat: 'emergency', ko: '여권을 잃어버렸어요', koRom: 'yeo-gwo-neul i-reo-beo-ryeo-sseo-yo', zh: '我把护照弄丢了', pinyin: 'wǒ bǎ hù zhào nòng diū le', en: 'I lost my passport', tip_zh: '紧急情况！韩国报警电话 112，旅游咨询热线 1330（支持中文/英文）。', tip_en: 'Emergency! Police: 112. Korea Travel Helpline (English/Chinese): 1330.', tip_ko: '여권 분실 시 경찰서(112)나 관광통역안내전화(1330)에 도움을 요청하세요.' },
+      { id: 32, cat: 'emergency', ko: '배가 아파요', koRom: 'bae-ga a-pa-yo', zh: '我肚子疼', pinyin: 'wǒ dù zi téng', en: 'I have a stomachache', tip_zh: '去药店 (약국) 或医院时描述症状：[身体部位] + 이/가 아파요。头疼是 머리가 아파요。', tip_en: 'Pattern: [Body part] + 이/가 아파요. Headache = 머리가 아파요.', tip_ko: '약국이나 병원에서 아픈 부위를 말할 때 "[부위]이/가 아파요" 패턴을 씁니다.' },
+      { id: 33, cat: 'emergency', ko: '약국이 어디예요?', koRom: 'yak-kku-gi eo-di-ye-yo', zh: '药店在哪里？', pinyin: 'yào diàn zài nǎ lǐ', en: 'Where is the pharmacy?', tip_zh: '韩国药店通常挂有醒目的“약”字招牌，感冒药、消化药可直接购买。', tip_en: 'Look for the "약" sign; basic cold and digestive meds are OTC.', tip_ko: '한국 약국은 "약"이라는 큰 간판이 걸려 있어 쉽게 찾을 수 있습니다.' },
+      { id: 34, cat: 'emergency', ko: '경찰을 불러 주세요', koRom: 'gyeong-cha-reul bul-leo ju-se-yo', zh: '请帮我叫警察', pinyin: 'qǐng bāng wǒ jiào jǐng chá', en: 'Please call the police', tip_zh: '紧急报警 112，火警与急救 119。', tip_en: 'Police emergency number is 112; ambulance/fire is 119.', tip_ko: '범죄 신고는 112, 응급 환자 이송 및 화재 신고는 119입니다.' },
+      { id: 35, cat: 'emergency', ko: '알레르기가 있어요', koRom: 'al-le-reu-gi-ga i-sseo-yo', zh: '我有过敏', pinyin: 'wǒ yǒu guò mǐn', en: 'I have an allergy', tip_zh: '对海鲜 (해산물)、花生 (땅콩) 等食物过敏时务必提前告知餐厅。', tip_en: 'Tell restaurant staff if allergic to seafood (해산물) or peanuts (땅콩).', tip_ko: '특정 음식이나 약물에 알레르기가 있을 때 반드시 미리 알려야 합니다.' },
+
+      // 6. Daily & Feelings (日常情感)
+      { id: 36, cat: 'daily', ko: '정말 좋아요!', koRom: 'jeong-mal jo-a-yo', zh: '真的太好了！/ 我很喜欢！', pinyin: 'zhēn de tài hǎo le', en: 'It is really good! / I love it!', tip_zh: '表达赞美、开心或同意的高频积极词汇。', tip_en: 'High-frequency positive phrase to express delight or agreement.', tip_ko: '기쁨, 만족, 동의를 나타낼 때 가장 자주 쓰는 긍정적인 표현입니다.' },
+      { id: 37, cat: 'daily', ko: '잠시만요', koRom: 'jam-si-man-yo', zh: '请稍等一下', pinyin: 'qǐng shāo děng yí xià', en: 'Just a moment, please', tip_zh: '既可以表示“请等一下”，也是地铁上借过时的礼貌用语。', tip_en: 'Means "Wait a second" and is also used to pass through crowds.', tip_ko: '잠깐 기다려 달라고 할 때나 사람이 많은 곳을 지나갈 때 씁니다.' },
+      { id: 38, cat: 'daily', ko: '천천히 말해 주세요', koRom: 'cheon-cheo-ni ma-rae ju-se-yo', zh: '请说慢一点', pinyin: 'qǐng shuō màn yì diǎn', en: 'Please speak slowly', tip_zh: '学习韩语初期与韩国人交流的神器，对方听到后会放慢语速。', tip_en: 'Lifesaver for beginners when locals speak too fast.', tip_ko: '한국인이 너무 빠르게 말할 때 속도를 늦춰달라고 부탁하는 핵심 문장입니다.' },
+      { id: 39, cat: 'daily', ko: '다시 한번 말해 주세요', koRom: 'da-si han-beon ma-rae ju-se-yo', zh: '请再说一遍', pinyin: 'qǐng zài shuō yí biàn', en: 'Please say that again', tip_zh: '没听清对方的话时礼貌请求重复。', tip_en: 'Polite way to ask someone to repeat what they just said.', tip_ko: '상대방의 말을 잘 못 알아들었을 때 다시 한번 들려달라고 요청하는 말입니다.' },
+      { id: 40, cat: 'daily', ko: '수고하셨습니다', koRom: 'su-go-ha-syeot-seum-ni-da', zh: '辛苦了', pinyin: 'xīn kǔ le', en: 'Thank you for your hard work', tip_zh: '韩语特有的文化表达，下班、结束工作或离开店面时常对工作人员说。', tip_en: 'Unique Korean expression used after work or when leaving a shop.', tip_ko: '일을 마쳤을 때나 가게를 나설 때 직원에게 건네는 한국 특유의 따뜻한 인사입니다.' },
+      { id: 41, cat: 'daily', ko: '보고 싶어요', koRom: 'bo-go si-peo-yo', zh: '我想你', pinyin: 'wǒ xiǎng nǐ', en: 'I miss you', tip_zh: '字面意思是“想见你”，是韩剧里最经典的表达之一。', tip_en: 'Literally "I want to see you" — classic K-drama phrase.', tip_ko: '직역하면 "보고 싶다"는 뜻으로 가족, 친구, 연인에게 그리움을 전할 때 씁니다.' },
+      { id: 42, cat: 'daily', ko: '화이팅!', koRom: 'hwa-i-ting', zh: '加油！', pinyin: 'jiā yóu', en: 'You can do it! / Fighting!', tip_zh: '源自英语 Fighting，在韩国用来互相加油打气、鼓舞士气。', tip_en: 'Korean loanword from "Fighting", used to cheer someone on.', tip_ko: '응원하고 격려할 때 사용하는 한국식 외래어 표현입니다.' }
+    ];
+
+    const UI_STRINGS = {
+      zh: {
+        subtitle: '中·英·韩三语',
+        headerDesc: '专为中文与英语学习者打造的韩语实战工具',
+        deployBtn: 'GitHub部署',
+        progressLabel: '学习进度 (已掌握)',
+        speedLabel: '语速:',
+        tabFlashcard: '抽认卡',
+        tabQuiz: '复习测验',
+        tabList: '全部词汇',
+        tabBookmarks: '生词本',
+        cardHintKey: '点击卡片翻转 · 快捷键: 空格翻转 / ← → 切换',
+        learnedDone: '✓ 已掌握',
+        learnedMark: '○ 标记掌握',
+        listenKo: '韩语发音 (KR)',
+        tapFlipFront: '点击卡片查看中文、英文释义与发音贴士 ↻',
+        tapFlipBack: '点击返回正面 ↺',
+        tipLabel: '💡 发音与文化贴士',
+        prevBtn: '上一个',
+        nextBtn: '下一个',
+        quizBadge: '听力与释义测验',
+        quizStreak: '连胜',
+        quizPrompt: '听韩语发音或看韩文，选择正确的意思：',
+        quizListen: '再听一遍',
+        quizNext: '下一题',
+        quizCorrect: '🎉 回答正确！',
+        quizWrong: '❌ 答错了，正确答案是：',
+        searchPlaceholder: '搜索韩文、罗马音、中文、拼音或英文...',
+        bmTitle: '⭐ 我的生词本',
+        bmDesc: '收藏难记的韩语表达，随时开启专属复习模式。',
+        bmStudyBtn: '用生词本抽认卡复习 →',
+        bmEmpty: '还没有收藏任何生词，点击卡片右上角的 ☆ 即可收藏！',
+        cats: {
+          all: '全部 (42)',
+          greetings: '问候基础',
+          dining: '餐厅咖啡',
+          shopping: '购物支付',
+          travel: '旅行交通',
+          emergency: '紧急求助',
+          daily: '日常情感',
+          bookmarks: '⭐ 生词本'
+        }
+      },
+      en: {
+        subtitle: 'CN · EN · KR',
+        headerDesc: 'Practical Korean learning app for Chinese & English speakers',
+        deployBtn: 'GitHub Deploy',
+        progressLabel: 'Mastery Progress',
+        speedLabel: 'Speed:',
+        tabFlashcard: 'Flashcards',
+        tabQuiz: 'Quiz',
+        tabList: 'All Phrases',
+        tabBookmarks: 'Saved',
+        cardHintKey: 'Tap card to flip · Keys: Space to flip / ← → to navigate',
+        learnedDone: '✓ Mastered',
+        learnedMark: '○ Mark Mastered',
+        listenKo: 'Listen Korean (KR)',
+        tapFlipFront: 'Tap card to see Chinese, English & cultural tips ↻',
+        tapFlipBack: 'Tap to flip back ↺',
+        tipLabel: '💡 Pronunciation & Cultural Tip',
+        prevBtn: 'Previous',
+        nextBtn: 'Next',
+        quizBadge: 'Listening & Meaning Quiz',
+        quizStreak: 'Streak',
+        quizPrompt: 'Listen or read Korean and pick the correct meaning:',
+        quizListen: 'Listen Again',
+        quizNext: 'Next Question',
+        quizCorrect: '🎉 Correct!',
+        quizWrong: '❌ Incorrect. The right answer is:',
+        searchPlaceholder: 'Search Korean, Romanization, Chinese, Pinyin, or English...',
+        bmTitle: '⭐ Saved Vocabulary',
+        bmDesc: 'Bookmark tricky phrases and review them in focused flashcard mode.',
+        bmStudyBtn: 'Review Saved in Flashcards →',
+        bmEmpty: 'No saved phrases yet. Click the ☆ star icon on any card to save it!',
+        cats: {
+          all: 'All (42)',
+          greetings: 'Greetings',
+          dining: 'Dining & Cafe',
+          shopping: 'Shopping',
+          travel: 'Travel',
+          emergency: 'Emergency',
+          daily: 'Daily & Feelings',
+          bookmarks: '⭐ Saved'
+        }
+      },
+      ko: {
+        subtitle: '한·중·영 3개국어',
+        headerDesc: '중국인·영어권 학습자 및 한국인을 위한 3개국어 회화 학습 앱',
+        deployBtn: 'GitHub 배포법',
+        progressLabel: '학습 진행률 (암기 완료)',
+        speedLabel: '발음 속도:',
+        tabFlashcard: '플래시카드',
+        tabQuiz: '복습 퀴즈',
+        tabList: '전체 단어장',
+        tabBookmarks: '내 단어장',
+        cardHintKey: '카드를 클릭해 뒤집기 · 단축키: 스페이스바 / ← → 이동',
+        learnedDone: '✓ 암기 완료',
+        learnedMark: '○ 암기 체크',
+        listenKo: '한국어 발음 (KR)',
+        tapFlipFront: '카드를 클릭하면 중국어·영어 뜻과 학습 팁이 나옵니다 ↻',
+        tapFlipBack: '앞면으로 돌아가기 ↺',
+        tipLabel: '💡 발음 및 문화 팁',
+        prevBtn: '이전 카드',
+        nextBtn: '다음 카드',
+        quizBadge: '듣기 및 뜻 맞추기 퀴즈',
+        quizStreak: '연속 정답',
+        quizPrompt: '한국어 발음을 듣거나 문장을 보고 알맞은 뜻을 고르세요:',
+        quizListen: '다시 듣기',
+        quizNext: '다음 문제',
+        quizCorrect: '🎉 정답입니다!',
+        quizWrong: '❌ 아쉽네요! 정답은:',
+        searchPlaceholder: '한국어, 로마자, 중국어, 병음, 영어로 실시간 검색...',
+        bmTitle: '⭐ 나만의 단어장',
+        bmDesc: '헷갈리는 표현을 별표(☆)로 저장해 집중적으로 복습하세요.',
+        bmStudyBtn: '저장한 단어로 플래시카드 복습 →',
+        bmEmpty: '아직 저장한 단어가 없습니다. 카드 우측 상단의 ☆ 버튼을 눌러 저장해 보세요!',
+        cats: {
+          all: '전체 (42)',
+          greetings: '인사·기본',
+          dining: '식당·카페',
+          shopping: '쇼핑·결제',
+          travel: '여행·교통',
+          emergency: '긴급·병원',
+          daily: '일상·감정',
+          bookmarks: '⭐ 내 단어장'
+        }
+      }
+    };
+
+    // App State
+    let state = {
+      uiLang: localStorage.getItem('kstudy_uiLang') || 'zh',
+      tab: 'flashcard',
+      category: 'all',
+      cardIndex: 0,
+      isFlipped: false,
+      speechRate: 1.0,
+      learned: JSON.parse(localStorage.getItem('kstudy_learned') || '[]'),
+      bookmarks: JSON.parse(localStorage.getItem('kstudy_bookmarks') || '[]'),
+      deck: [...VOCAB_DATA],
+      quiz: {
+        current: null,
+        answered: false,
+        score: 0,
+        total: 0,
+        streak: 0
+      }
+    };
+
+    // Speech Synthesis Helper
+    function speakText(text, langCode) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = state.speechRate;
+        const voice = getBestVoice(langCode);
+        if (voice) utter.voice = voice;
+        setTimeout(() => {
+          try { window.speechSynthesis.speak(utter); } catch (_) {}
+        }, 10);
+      } catch (_) {}
+    }
+
+    function speakCurrent(target) {
+      const item = state.deck[state.cardIndex];
+      if (!item) return;
+      if (target === 'ko') speakText(item.ko, 'ko-KR');
+      if (target === 'zh') speakText(item.zh, 'zh-CN');
+      if (target === 'en') speakText(item.en, 'en-US');
+    }
+
+    function speakQuizAudio() {
+      if (state.quiz.current) {
+        speakText(state.quiz.current.ko, 'ko-KR');
+      }
+    }
+
+    function setSpeechRate(rate) {
+      state.speechRate = rate;
+      document.getElementById('rate-1.0').className = rate === 1.0
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      document.getElementById('rate-0.65').className = rate === 0.65
+        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+    }
+
+    // Language Switcher
+    function setUiLang(lang) {
+      state.uiLang = lang;
+      localStorage.setItem('kstudy_uiLang', lang);
+      
+      ['zh', 'en', 'ko'].forEach(l => {
+        const btn = document.getElementById(`lang-btn-${l}`);
+        btn.className = l === lang
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition-all'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+      });
+
+      const t = UI_STRINGS[lang];
+      document.getElementById('badge-subtitle').textContent = t.subtitle;
+      document.getElementById('header-desc').textContent = t.headerDesc;
+      document.getElementById('btn-deploy-text').textContent = t.deployBtn;
+      document.getElementById('progress-label').textContent = t.progressLabel;
+      document.getElementById('speed-label').textContent = t.speedLabel;
+      document.getElementById('tab-label-flashcard').textContent = t.tabFlashcard;
+      document.getElementById('tab-label-quiz').textContent = t.tabQuiz;
+      document.getElementById('tab-label-list').textContent = t.tabList;
+      document.getElementById('tab-label-bookmarks').textContent = t.tabBookmarks;
+      document.getElementById('card-hint-key').textContent = t.cardHintKey;
+      document.getElementById('btn-listen-ko').textContent = t.listenKo;
+      document.getElementById('tap-to-flip-front').textContent = t.tapFlipFront;
+      document.getElementById('tap-to-flip-back').textContent = t.tapFlipBack;
+      document.getElementById('back-tip-label').textContent = t.tipLabel;
+      document.getElementById('btn-prev-text').textContent = t.prevBtn;
+      document.getElementById('btn-next-text').textContent = t.nextBtn;
+      document.getElementById('quiz-type-badge').textContent = t.quizBadge;
+      document.getElementById('quiz-streak-label').textContent = t.quizStreak;
+      document.getElementById('quiz-prompt-label').textContent = t.quizPrompt;
+      document.getElementById('quiz-listen-btn').textContent = t.quizListen;
+      document.getElementById('quiz-next-text').textContent = t.quizNext;
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
+      document.getElementById('bm-title').textContent = t.bmTitle;
+      document.getElementById('bm-desc').textContent = t.bmDesc;
+      document.getElementById('btn-study-bm').textContent = t.bmStudyBtn;
+
+      renderCategories();
+      renderFlashcard();
+      renderVocabList();
+      renderBookmarks();
+      if (state.tab === 'quiz') nextQuizQuestion();
+    }
+
+    // Tab Navigation
+    function setTab(tabName) {
+      state.tab = tabName;
+      ['flashcard', 'quiz', 'list', 'bookmarks'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`view-${t}`);
+        if (t === tabName) {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-1.5';
+          view.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('category-bar').style.display = (tabName === 'bookmarks') ? 'none' : 'flex';
+
+      if (tabName === 'quiz' && !state.quiz.current) nextQuizQuestion();
+      if (tabName === 'list') renderVocabList();
+      if (tabName === 'bookmarks') renderBookmarks();
+    }
+
+    // Categories
+    function renderCategories() {
+      const t = UI_STRINGS[state.uiLang];
+      const catKeys = ['all', 'greetings', 'dining', 'shopping', 'travel', 'emergency', 'daily'];
+      if (state.bookmarks.length > 0) catKeys.push('bookmarks');
+
+      const bar = document.getElementById('category-bar');
+      bar.innerHTML = catKeys.map(key => {
+        const active = state.category === key;
+        const cls = active
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white whitespace-nowrap shadow-xs transition'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 whitespace-nowrap transition';
+        return `<button onclick="setCategory('${key}')" class="${cls}">${t.cats[key]}</button>`;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      if (cat === 'all') {
+        state.deck = [...VOCAB_DATA];
+      } else if (cat === 'bookmarks') {
+        state.deck = VOCAB_DATA.filter(item => state.bookmarks.includes(item.id));
+        if (state.deck.length === 0) state.deck = [...VOCAB_DATA];
+      } else {
+        state.deck = VOCAB_DATA.filter(item => item.cat === cat);
+      }
+      state.cardIndex = 0;
+      state.isFlipped = false;
+      renderCategories();
+      renderFlashcard();
+      renderVocabList();
+      if (state.tab === 'quiz') nextQuizQuestion();
+    }
+
+    // Flashcard Logic
+    function renderFlashcard() {
+      const t = UI_STRINGS[state.uiLang];
+      const inner = document.getElementById('flashcard-inner');
+      inner.classList.toggle('rotate-y-180', state.isFlipped);
+
+      const item = state.deck[state.cardIndex] || VOCAB_DATA[0];
+      document.getElementById('card-counter').textContent = `${state.cardIndex + 1} / ${state.deck.length}`;
+      
+      const catName = t.cats[item.cat] || item.cat;
+      document.getElementById('card-cat-front').textContent = catName;
+      document.getElementById('card-cat-back').textContent = catName;
+
+      // Front: Korean target + Romanization (or if Korean UI mode, show Korean + Chinese/English preview)
+      document.getElementById('front-main-text').textContent = item.ko;
+      document.getElementById('front-sub-text').textContent = state.uiLang === 'ko'
+        ? `${item.zh} (${item.pinyin}) · ${item.en}`
+        : item.koRom;
+
+      // Back: Full 3-language breakdown
+      document.getElementById('back-ko').textContent = item.ko;
+      document.getElementById('back-ko-rom').textContent = item.koRom;
+      document.getElementById('back-zh').textContent = item.zh;
+      document.getElementById('back-pinyin').textContent = item.pinyin;
+      document.getElementById('back-en').textContent = item.en;
+
+      const tipText = state.uiLang === 'zh' ? item.tip_zh : (state.uiLang === 'en' ? item.tip_en : item.tip_ko);
+      document.getElementById('back-tip').textContent = tipText;
+
+      // Learned & Bookmark buttons
+      const isLearned = state.learned.includes(item.id);
+      const btnLearned = document.getElementById('btn-learned-front');
+      btnLearned.textContent = isLearned ? t.learnedDone : t.learnedMark;
+      btnLearned.className = isLearned
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-700 transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-500 hover:bg-slate-100 transition';
+
+      const isBookmarked = state.bookmarks.includes(item.id);
+      const btnBm = document.getElementById('btn-bookmark-front');
+      btnBm.textContent = isBookmarked ? '⭐' : '☆';
+      btnBm.className = isBookmarked
+        ? 'p-1.5 rounded-lg border border-amber-300 bg-amber-50 text-base leading-none transition'
+        : 'p-1.5 rounded-lg border border-slate-200 hover:bg-amber-50 text-base leading-none transition';
+
+      updateProgressUI();
+    }
+
+    function flipCard() {
+      state.isFlipped = !state.isFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+    }
+
+    function nextCard() {
+      state.isFlipped = false;
+      state.cardIndex = (state.cardIndex + 1) % state.deck.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      state.isFlipped = false;
+      state.cardIndex = (state.cardIndex - 1 + state.deck.length) % state.deck.length;
+      renderFlashcard();
+    }
+
+    function shuffleCards() {
+      for (let i = state.deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.deck[i], state.deck[j]] = [state.deck[j], state.deck[i]];
+      }
+      state.cardIndex = 0;
+      state.isFlipped = false;
+      renderFlashcard();
+    }
+
+    function toggleLearnedCurrent() {
+      const item = state.deck[state.cardIndex];
+      if (!item) return;
+      toggleLearnedById(item.id);
+    }
+
+    function toggleLearnedById(id) {
+      if (state.learned.includes(id)) {
+        state.learned = state.learned.filter(x => x !== id);
+      } else {
+        state.learned.push(id);
+      }
+      localStorage.setItem('kstudy_learned', JSON.stringify(state.learned));
+      renderFlashcard();
+      renderVocabList();
+    }
+
+    function toggleBookmarkCurrent() {
+      const item = state.deck[state.cardIndex];
+      if (!item) return;
+      toggleBookmarkById(item.id);
+    }
+
+    function toggleBookmarkById(id) {
+      if (state.bookmarks.includes(id)) {
+        state.bookmarks = state.bookmarks.filter(x => x !== id);
+      } else {
+        state.bookmarks.push(id);
+      }
+      localStorage.setItem('kstudy_bookmarks', JSON.stringify(state.bookmarks));
+      updateProgressUI();
+      renderCategories();
+      renderFlashcard();
+      renderVocabList();
+      renderBookmarks();
+    }
+
+    function updateProgressUI() {
+      const total = VOCAB_DATA.length;
+      const done = state.learned.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progress-count').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('bookmark-badge').textContent = state.bookmarks.length;
+    }
+
+    // Quiz Logic
+    function nextQuizQuestion() {
+      const pool = state.deck.length >= 4 ? state.deck : VOCAB_DATA;
+      const correct = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = VOCAB_DATA
+        .filter(x => x.id !== correct.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      
+      const options = [correct, ...distractors].sort(() => Math.random() - 0.5);
+      state.quiz.current = correct;
+      state.quiz.answered = false;
+
+      document.getElementById('quiz-question').textContent = correct.ko;
+      document.getElementById('quiz-sub').textContent = correct.koRom;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = options.map(opt => {
+        const label = state.uiLang === 'zh'
+          ? `${opt.zh} <span class="text-xs text-slate-400 font-normal">(${opt.pinyin} · ${opt.en})</span>`
+          : state.uiLang === 'en'
+            ? `${opt.en} <span class="text-xs text-slate-400 font-normal">(${opt.zh})</span>`
+            : `${opt.zh} (${opt.pinyin}) · ${opt.en}`;
+        return `
+          <button onclick="submitQuizAnswer(${opt.id}, this)" class="quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 font-semibold text-sm sm:text-base transition">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      speakQuizAudio();
+    }
+
+    function submitQuizAnswer(selectedId, btnEl) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.total += 1;
+
+      const t = UI_STRINGS[state.uiLang];
+      const correct = state.quiz.current;
+      const isRight = selectedId === correct.id;
+
+      const allBtns = document.querySelectorAll('.quiz-opt-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.remove('hidden');
+
+      if (isRight) {
+        state.quiz.score += 1;
+        state.quiz.streak += 1;
+        btnEl.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm sm:text-base';
+        const tip = state.uiLang === 'zh' ? correct.tip_zh : (state.uiLang === 'en' ? correct.tip_en : correct.tip_ko);
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900';
+        fb.innerHTML = `<div class="font-bold mb-1">${t.quizCorrect}</div><div class="text-xs text-emerald-800">${tip}</div>`;
+      } else {
+        state.quiz.streak = 0;
+        btnEl.className = 'quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-sm sm:text-base';
+        fb.className = 'rounded-2xl p-4 mb-4 text-sm bg-rose-50 border border-rose-200 text-rose-900';
+        fb.innerHTML = `<div class="font-bold">${t.quizWrong} ${correct.zh} (${correct.en})</div>`;
+      }
+
+      document.getElementById('quiz-score').textContent = state.quiz.score;
+      document.getElementById('quiz-total').textContent = state.quiz.total;
+      document.getElementById('quiz-streak').textContent = state.quiz.streak;
+      document.getElementById('quiz-next-btn').classList.remove('hidden');
+    }
+
+    // All Vocabulary List
+    function renderVocabList() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const base = state.category === 'all'
+        ? VOCAB_DATA
+        : (state.category === 'bookmarks'
+            ? VOCAB_DATA.filter(x => state.bookmarks.includes(x.id))
+            : VOCAB_DATA.filter(x => x.cat === state.category));
+
+      const filtered = base.filter(item =>
+        item.ko.toLowerCase().includes(q) ||
+        item.koRom.toLowerCase().includes(q) ||
+        item.zh.toLowerCase().includes(q) ||
+        item.pinyin.toLowerCase().includes(q) ||
+        item.en.toLowerCase().includes(q)
+      );
+
+      const container = document.getElementById('vocab-list-container');
+      container.innerHTML = filtered.map(item => createVocabCardHTML(item)).join('');
+    }
+
+    // Bookmarks View
+    function renderBookmarks() {
+      const t = UI_STRINGS[state.uiLang];
+      const savedItems = VOCAB_DATA.filter(item => state.bookmarks.includes(item.id));
+      const container = document.getElementById('bookmarks-container');
+
+      if (savedItems.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">${t.bmEmpty}</div>`;
+        return;
+      }
+      container.innerHTML = savedItems.map(item => createVocabCardHTML(item)).join('');
+    }
+
+    function createVocabCardHTML(item) {
+      const isBm = state.bookmarks.includes(item.id);
+      const isLearned = state.learned.includes(item.id);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-indigo-300 transition flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-kr text-xl font-black text-slate-900">${item.ko}</div>
+              <div class="text-xs font-medium text-indigo-600">${item.koRom}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-speak-id="${item.id}" data-speak-lang="ko-KR" class="speak-item-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition" title="Korean">🔊 KR</button>
+              <button type="button" data-speak-id="${item.id}" data-speak-lang="zh-CN" class="speak-item-btn px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Chinese">🇨🇳</button>
+              <button type="button" data-speak-id="${item.id}" data-speak-lang="en-US" class="speak-item-btn px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="English">🇺🇸</button>
+              <button onclick="toggleBookmarkById(${item.id})" class="p-1.5 rounded-lg border ${isBm ? 'border-amber-300 bg-amber-50' : 'border-slate-200'} text-sm leading-none">${isBm ? '⭐' : '☆'}</button>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-zh font-bold text-slate-800">${item.zh}</span>
+              <span class="text-slate-400">(${item.pinyin})</span>
+              <span class="mx-1 text-slate-300">|</span>
+              <span class="font-medium text-emerald-700">${item.en}</span>
+            </div>
+            <button onclick="toggleLearnedById(${item.id})" class="ml-2 px-2 py-0.5 rounded font-semibold ${isLearned ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+              ${isLearned ? '✓' : '○'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function studyBookmarksInFlashcard() {
+      if (state.bookmarks.length === 0) return;
+      setCategory('bookmarks');
+      setTab('flashcard');
+    }
+
+    function toggleDeployModal(show) {
+      document.getElementById('deploy-modal').classList.toggle('hidden', !show);
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (state.tab !== 'flashcard' || document.activeElement.tagName === 'INPUT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === 'ArrowRight') {
+        nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        prevCard();
+      }
+    });
+
+    
+    // Safe TTS with voice fallback for GitHub Pages / Chrome
+    function getBestVoice(langCode) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = langCode.split('-')[0].toLowerCase();
+      return voices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(langCode.toLowerCase()))
+          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix))
+          || null;
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.speak-item-btn');
+      if (!btn) return;
+      const id = Number(btn.getAttribute('data-speak-id'));
+      const langCode = btn.getAttribute('data-speak-lang');
+      const item = VOCAB_DATA.find(x => x.id === id);
+      if (!item) return;
+      const text = langCode === 'ko-KR' ? item.ko : (langCode === 'zh-CN' ? item.zh : item.en);
+      speakText(text, langCode);
+    });
+
+    // Init
+    setUiLang(state.uiLang);
+    setTab('flashcard');
+  </script>
+</body>
+</html>
