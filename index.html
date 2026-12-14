@@ -535,12 +535,18 @@
 
     // Speech Synthesis Helper
     function speakText(text, langCode) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = langCode;
-      utter.rate = state.speechRate;
-      window.speechSynthesis.speak(utter);
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = state.speechRate;
+        const voice = getBestVoice(langCode);
+        if (voice) utter.voice = voice;
+        setTimeout(() => {
+          try { window.speechSynthesis.speak(utter); } catch (_) {}
+        }, 10);
+      } catch (_) {}
     }
 
     function speakCurrent(target) {
@@ -904,9 +910,9 @@
               <div class="text-xs font-medium text-indigo-600">${item.koRom}</div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="speakText('${item.ko.replace(/'/g, "\'")}', 'ko-KR')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition" title="Korean">🔊 KR</button>
-              <button onclick="speakText('${item.zh.replace(/'/g, "\'")}', 'zh-CN')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Chinese">🇨🇳</button>
-              <button onclick="speakText('${item.en.replace(/'/g, "\'")}', 'en-US')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="English">🇺🇸</button>
+              <button type="button" data-speak-id="${item.id}" data-speak-lang="ko-KR" class="speak-item-btn px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition" title="Korean">🔊 KR</button>
+              <button type="button" data-speak-id="${item.id}" data-speak-lang="zh-CN" class="speak-item-btn px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Chinese">🇨🇳</button>
+              <button type="button" data-speak-id="${item.id}" data-speak-lang="en-US" class="speak-item-btn px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="English">🇺🇸</button>
               <button onclick="toggleBookmarkById(${item.id})" class="p-1.5 rounded-lg border ${isBm ? 'border-amber-300 bg-amber-50' : 'border-slate-200'} text-sm leading-none">${isBm ? '⭐' : '☆'}</button>
             </div>
           </div>
@@ -946,6 +952,32 @@
       } else if (e.code === 'ArrowLeft') {
         prevCard();
       }
+    });
+
+    
+    // Safe TTS with voice fallback for GitHub Pages / Chrome
+    function getBestVoice(langCode) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = langCode.split('-')[0].toLowerCase();
+      return voices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(langCode.toLowerCase()))
+          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix))
+          || null;
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.speak-item-btn');
+      if (!btn) return;
+      const id = Number(btn.getAttribute('data-speak-id'));
+      const langCode = btn.getAttribute('data-speak-lang');
+      const item = VOCAB_DATA.find(x => x.id === id);
+      if (!item) return;
+      const text = langCode === 'ko-KR' ? item.ko : (langCode === 'zh-CN' ? item.zh : item.en);
+      speakText(text, langCode);
     });
 
     // Init
