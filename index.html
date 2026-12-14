@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한중 브릿지 (韩中桥梁) - 중국인을 위한 스마트 한국어 튜터</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR, Noto Sans SC, Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', '"Noto Sans SC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        coral: {
+                            50: '#fff5f5',
+                            100: '#ffe3e3',
+                            500: '#ff6b6b',
+                            600: '#fa5252',
+                        },
+                        indigo: {
+                            50: '#edf2ff',
+                            100: '#dbe4ff',
+                            600: '#4c6ef5',
+                            700: '#3b5bdb',
+                            900: '#182449',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .tab-active {
+            border-bottom: 3px solid #4c6ef5;
+            color: #4c6ef5;
+            font-weight: 700;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(76, 110, 245, 0.12), 0 8px 10px -6px rgba(76, 110, 245, 0.08);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .cn-text {
+            font-family: "Noto Sans SC", sans-serif;
+        }
+        /* 한/중 병기 토글 시 중국어 보조 텍스트 숨김 */
+        body.hide-cn .cn-sub {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 알림 토스트 컨테이너 -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- 상단 내비게이션 및 게이미피케이션 헤더 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 브랜드 로고 -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-coral-500 flex items-center justify-center text-white font-black text-xl shadow-md">
+                    한<span class="text-xs ml-0.5 cn-text">韩</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight flex items-center gap-2">
+                        한중 브릿지
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 cn-text">韩中桥梁</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">
+                        중국인을 위한 스마트 한국어 튜터 <span class="cn-sub cn-text text-slate-400">| 专为中国人打造的智能韩语导师</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- 우측 상태바: XP 레벨 및 한/중 병기 토글 -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
+                    <i class="fa-solid fa-star text-amber-500"></i>
+                    <span class="text-xs sm:text-sm font-bold text-amber-900"><span id="xp-display">0</span> XP</span>
+                    <span class="text-[11px] text-amber-700 hidden sm:inline border-l border-amber-200 pl-2">
+                        레벨 <span id="level-display">1</span>
+                    </span>
+                </div>
+
+                <button id="lang-toggle-btn" onclick="toggleChineseUI()" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i class="fa-solid fa-language text-indigo-600 text-base"></i>
+                    <span id="lang-toggle-text">한/中 병기 ON</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4대 학습 모듈 탭 -->
+        <nav class="max-w-6xl mx-auto px-4 flex overflow-x-auto border-t border-slate-100">
+            <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn tab-active flex-1 min-w-[145px] py-3 px-2 text-center text-sm transition flex flex-col items-center justify-center gap-0.5">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-book-open text-coral-500"></i> 1. 한자어 함정 탈출</span>
+                <span class="cn-sub cn-text text-[11px] font-normal text-slate-500">同形异义词词典与测验</span>
+            </button>
+            <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn flex-1 min-w-[145px] py-3 px-2 text-center text-sm text-slate-600 hover:text-indigo-600 transition flex flex-col items-center justify-center gap-0.5">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-puzzle-piece text-indigo-500"></i> 2. 어순 & 조사 마스터</span>
+                <span class="cn-sub cn-text text-[11px] font-normal text-slate-500">语序与助词造句练习</span>
+            </button>
+            <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn flex-1 min-w-[145px] py-3 px-2 text-center text-sm text-slate-600 hover:text-indigo-600 transition flex flex-col items-center justify-center gap-0.5">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-purple-500"></i> 3. 상황별 높임말 튜터</span>
+                <span class="cn-sub cn-text text-[11px] font-normal text-slate-500">敬语转换器与语法解析</span>
+            </button>
+            <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn flex-1 min-w-[145px] py-3 px-2 text-center text-sm text-slate-600 hover:text-indigo-600 transition flex flex-col items-center justify-center gap-0.5">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-volume-high text-emerald-500"></i> 4. 발음 & 연음 트레이너</span>
+                <span class="cn-sub cn-text text-[11px] font-normal text-slate-500">收音与连音规则训练</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- 메인 학습 콘텐츠 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- =========================================================
+             모듈 1: 한자어 함정 탈출 (동형이의어 사전 & 4지선다 퀴즈)
+        ========================================================== -->
+        <section id="tab1" class="tab-content space-y-6">
+            <div class="bg-gradient-to-r from-indigo-600 to-indigo-800 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-2.5 py-1 bg-white/20 rounded-lg text-xs font-semibold mb-2">핵심 약점 공략 01</span>
+                    <h2 class="text-xl sm:text-2xl font-bold">한자는 같지만 뜻이 완전히 다른 '동형이의어'</h2>
+                    <p class="text-indigo-100 text-sm mt-1">
+                        중국어 한자 뜻 그대로 해석하면 오해하기 쉬운 필수 한국어 어휘를 비교하고 퀴즈로 익혀보세요.
+                        <span class="cn-sub cn-text block text-xs text-indigo-200 mt-1">汉字相同但意思完全不同的韩中“同形异义词”，通过对比卡片与小测验彻底掌握！</span>
+                    </p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="toggleModule1View('dict')" id="m1-btn-dict" class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-bold text-sm shadow">
+                        비교 사전 <span class="cn-sub cn-text text-xs font-normal">(词典)</span>
+                    </button>
+                    <button onclick="toggleModule1View('quiz')" id="m1-btn-quiz" class="px-4 py-2 rounded-xl bg-indigo-500/50 hover:bg-indigo-500 text-white font-semibold text-sm border border-indigo-400/50 transition">
+                        실전 퀴즈 <span class="cn-sub cn-text text-xs font-normal">(测验)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 비교 사전 뷰 -->
+            <div id="m1-view-dict" class="space-y-4">
+                <div class="flex flex-col sm:flex-row gap-3 justify-between items-center bg-white p-3 rounded-xl border border-slate-200">
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="hanja-search" oninput="renderHanjaCards()" placeholder="한국어, 한자 또는 중국어 검색..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="text-xs text-slate-500">
+                        <i class="fa-solid fa-volume-low text-indigo-500 mr-1"></i> 스피커 버튼을 누르면 원어민 발음을 들을 수 있습니다.
+                    </div>
+                </div>
+
+                <div id="hanja-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 실전 퀴즈 뷰 -->
+            <div id="m1-view-quiz" class="hidden max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                    <span class="text-sm font-bold text-indigo-600">동형이의어 퀴즈 <span class="cn-sub cn-text font-normal text-slate-500">同形异义词小测验</span></span>
+                    <span id="m1-quiz-progress" class="text-xs font-semibold px-2.5 py-1 bg-slate-100 rounded-full text-slate-600">1 / 4</span>
+                </div>
+                <div id="m1-quiz-body"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             모듈 2: 어순 & 조사 마스터 (SVO -> SOV 문장 조립기)
+        ========================================================== -->
+        <section id="tab2" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-coral-500 to-rose-600 rounded-2xl p-6 text-white shadow-md">
+                <span class="inline-block px-2.5 py-1 bg-white/20 rounded-lg text-xs font-semibold mb-2">핵심 약점 공략 02</span>
+                <h2 class="text-xl sm:text-2xl font-bold">SVO(중국어) ➔ SOV(한국어) 어순 & 조사 조립기</h2>
+                <p class="text-rose-100 text-sm mt-1">
+                    목적어가 동사 앞으로 오고, 단어 뒤에 '은/는, 이/가, 을/를, 에/에서' 조사가 붙는 한국어 문장 구조를 직접 조립해보세요.
+                    <span class="cn-sub cn-text block text-xs text-rose-200 mt-1">汉语是“主-谓-宾(SVO)”，韩语是“主-宾-谓(SOV)”且必须加助词。点击单词卡片拼出正确的韩语句子！</span>
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm max-w-3xl mx-auto space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                        <span id="m2-level-badge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-coral-50 text-coral-600">문제 1 / 4</span>
+                        <span class="text-xs text-slate-400 ml-2" id="m2-grammar-tag">핵심 포인트</span>
+                    </div>
+                    <button onclick="nextSentencePuzzle()" class="text-xs text-slate-500 hover:text-indigo-600 flex items-center gap-1">
+                        다음 문제 건너뛰기 <i class="fa-solid fa-forward"></i>
+                    </button>
+                </div>
+
+                <!-- 제시된 중국어 문장 -->
+                <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 text-center space-y-2">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">제시된 중국어 문장 (汉语原句 - SVO)</p>
+                    <p id="m2-cn-sentence" class="text-2xl font-bold text-slate-800 cn-text"></p>
+                    <p id="m2-cn-pinyin" class="text-xs text-slate-500"></p>
+                </div>
+
+                <!-- 조립 영역 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold text-indigo-700">
+                            한국어 문장 조립 영역 (韩语组装区 - SOV)
+                        </label>
+                        <button onclick="resetCurrentPuzzle()" class="text-xs text-rose-500 hover:underline">
+                            <i class="fa-solid fa-rotate-left"></i> 초기화 <span class="cn-sub cn-text">(重置)</span>
+                        </button>
+                    </div>
+                    <div id="m2-answer-area" class="min-h-[68px] p-3 rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/30 flex flex-wrap items-center gap-2"></div>
+                </div>
+
+                <!-- 단어 및 조사 블록 은행 -->
+                <div class="space-y-2">
+                    <p class="text-xs font-semibold text-slate-500">단어 및 조사 카드 (词块与助词 - 注意干扰项!)</p>
+                    <div id="m2-word-bank" class="flex flex-wrap gap-2.5 pt-1"></div>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button onclick="checkSentencePuzzle()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-circle"></i> 문장 검사하기 <span class="cn-sub cn-text text-xs font-normal">(检查句子)</span>
+                    </button>
+                </div>
+
+                <div id="m2-feedback" class="hidden rounded-xl p-4 border text-sm space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             모듈 3: 상황별 높임말 변환기 & 문법 튜터
+        ========================================================== -->
+        <section id="tab3" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-700 rounded-2xl p-6 text-white shadow-md">
+                <span class="inline-block px-2.5 py-1 bg-white/20 rounded-lg text-xs font-semibold mb-2">핵심 약점 공략 03 • Smart Tutor</span>
+                <h2 class="text-xl sm:text-2xl font-bold">상황별 높임말 변환기 & 한·중 문법 튜터</h2>
+                <p class="text-purple-100 text-sm mt-1">
+                    중국어에는 없는 한국어의 정교한 높임말 체계(하십시오체 / 해요체 / 반말)를 즉시 변환하고, 중국인 학습자가 실수하기 쉬운 포인트를 해설해줍니다.
+                    <span class="cn-sub cn-text block text-xs text-purple-200 mt-1">输入中文或韩语句子，立即转换为三种敬语等级，并详细解析中国人常犯的语法与敬语错误！</span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측 입력 패널 -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 h-fit">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">
+                            1. 변환할 문장 입력 <span class="cn-sub cn-text text-xs font-normal text-slate-500">(输入中文或韩语)</span>
+                        </label>
+                        <textarea id="ai-input-text" rows="3" placeholder="예: 老师，你吃饭了吗？ 또는 부장님, 이 서류 좀 봐줘." class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-purple-500 bg-slate-50"></textarea>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-500 mb-2">자주 쓰는 상황 예시 선택 <span class="cn-sub cn-text">(点击快速填入)</span>:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="fillAndRunHonorific('老师，你吃饭了吗？')" class="text-xs px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg font-medium transition cn-text">
+                                老师，你吃饭了吗？
+                            </button>
+                            <button onclick="fillAndRunHonorific('부장님, 이 서류 좀 봐줘.')" class="text-xs px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg font-medium transition">
+                                부장님, 이 서류 좀 봐줘.
+                            </button>
+                            <button onclick="fillAndRunHonorific('我想在韩国公司工作，但是韩语太难了。')" class="text-xs px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg font-medium transition cn-text">
+                                我想在韩国公司工作...
+                            </button>
+                            <button onclick="fillAndRunHonorific('不好意思，请问洗手间在哪里？')" class="text-xs px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-lg font-medium transition cn-text">
+                                请问洗手间在哪里？
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1.5">
+                            2. 대화 상대 및 상황 <span class="cn-sub cn-text text-xs font-normal text-slate-500">(对话对象与场景)</span>
+                        </label>
+                        <select id="ai-context-select" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-purple-500">
+                            <option value="직장 상사나 교수님께 정중하게 말할 때">직장 상사 / 교수님 (对上司或教授)</option>
+                            <option value="처음 만난 사람이나 식당 점원에게 말할 때">처음 만난 사람 / 가게 점원 (对陌生人或店员)</option>
+                            <option value="친한 한국인 친구나 후배에게 말할 때">친한 친구 / 후배 (对亲密的朋友或晚辈)</option>
+                        </select>
+                    </div>
+
+                    <!-- 선택 사항: 개인 Gemini API 키 입력 -->
+                    <details class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <summary class="cursor-pointer font-semibold text-slate-600 select-none">
+                            <i class="fa-solid fa-key text-purple-500 mr-1"></i> 개인 Gemini API 키 연결 (선택 사항)
+                        </summary>
+                        <div class="mt-2 space-y-1.5">
+                            <p class="text-[11px] text-slate-400">API 키가 없어도 기본 스마트 엔진으로 즉시 변환되며, 키를 입력하면 자유 문장 실시간 AI 분석이 작동합니다.</p>
+                            <input type="password" id="user-api-key" placeholder="AIzaSy... (Google AI Studio API Key)" class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-purple-500">
+                        </div>
+                    </details>
+
+                    <button id="ai-submit-btn" onclick="analyzeHonorifics()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-sparkles"></i> 높임말 3단계 변환 & 해설 보기
+                    </button>
+                </div>
+
+                <!-- 우측 결과 출력 패널 -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm min-h-[360px] flex flex-col">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-robot text-purple-600"></i> 높임말 튜터 분석 결과
+                            <span class="cn-sub cn-text text-xs font-normal text-slate-500">(敬语转换与解析)</span>
+                        </h3>
+                        <span id="ai-mode-badge" class="text-[11px] px-2.5 py-0.5 bg-purple-50 text-purple-700 rounded-md font-semibold">스마트 튜터 엔진</span>
+                    </div>
+
+                    <div id="ai-empty-state" class="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400 space-y-2">
+                        <i class="fa-regular fa-comment-dots text-4xl text-slate-300"></i>
+                        <p class="text-sm font-medium text-slate-500">왼쪽 예시를 클릭하거나 문장을 입력해 변환해보세요!</p>
+                        <p class="text-xs cn-sub cn-text">点击左侧示例按钮或输入句子，立即查看三种韩语敬语等级与中文详细解析。</p>
+                    </div>
+
+                    <div id="ai-loading-state" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3">
+                        <div class="w-10 h-10 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+                        <p class="text-sm font-semibold text-purple-700">문장의 뉘앙스와 높임말을 분석하고 있습니다...</p>
+                    </div>
+
+                    <div id="ai-result-container" class="hidden space-y-4">
+                        <div class="space-y-2.5">
+                            <!-- 1. 하십시오체 -->
+                            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-indigo-700">1. 격식체 (하십시오체) <span class="cn-sub cn-text font-normal text-indigo-500">- 正式敬语 (商务/发表/对长辈)</span></span>
+                                    <button onclick="speakText(document.getElementById('res-formal').innerText)" class="text-indigo-600 hover:text-indigo-800 p-1" title="발음 듣기"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                                <p id="res-formal" class="text-base font-bold text-slate-900"></p>
+                            </div>
+
+                            <!-- 2. 해요체 -->
+                            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-emerald-700">2. 비격식 높임말 (해요체) <span class="cn-sub cn-text font-normal text-emerald-600">- 礼貌口语 (最常用/日常对话)</span></span>
+                                    <button onclick="speakText(document.getElementById('res-polite').innerText)" class="text-emerald-600 hover:text-emerald-800 p-1" title="발음 듣기"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                                <p id="res-polite" class="text-base font-bold text-slate-900"></p>
+                            </div>
+
+                            <!-- 3. 반말 -->
+                            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs font-bold text-amber-700">3. 반말 (해체) <span class="cn-sub cn-text font-normal text-amber-600">- 非敬语 (同龄亲密朋友/晚辈)</span></span>
+                                    <button onclick="speakText(document.getElementById('res-casual').innerText)" class="text-amber-600 hover:text-amber-800 p-1" title="발음 듣기"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                                <p id="res-casual" class="text-base font-bold text-slate-900"></p>
+                            </div>
+                        </div>
+
+                        <!-- 한/중 문법 & 어휘 해설 -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> 중국인 학습자를 위한 핵심 포인트
+                                <span class="cn-sub cn-text font-normal text-slate-500">(中国人学习者专属解析)</span>
+                            </h4>
+                            <p id="res-explanation-ko" class="text-sm text-slate-700 leading-relaxed"></p>
+                            <p id="res-explanation-cn" class="text-sm text-indigo-900 bg-white p-2.5 rounded-lg border border-slate-100 cn-text leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             모듈 4: 발음 & 연음 트레이너 (TTS & 마이크 따라 말하기)
+        ========================================================== -->
+        <section id="tab4" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-6 text-white shadow-md">
+                <span class="inline-block px-2.5 py-1 bg-white/20 rounded-lg text-xs font-semibold mb-2">핵심 약점 공략 04</span>
+                <h2 class="text-xl sm:text-2xl font-bold">받침 & 연음 법칙 트레이너 (连音规则训练)</h2>
+                <p class="text-emerald-100 text-sm mt-1">
+                    중국어에는 없는 받침(ㄱ, ㄴ, ㄷ, ㄹ, ㅁ, ㅂ, ㅇ)과 뒤 모음으로 소리가 넘어가는 '연음 현상'을 시각적 발음과 음성 인식으로 연습하세요.
+                    <span class="cn-sub cn-text block text-xs text-emerald-200 mt-1">攻克汉语中没有的“收音(韵尾)”以及收音遇到元音时的“连音现象”，支持原声朗读与麦克风跟读测评！</span>
+                </p>
+            </div>
+
+            <!-- 발음 법칙 필터 버튼 -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterPronunciation('all')" class="pron-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white" data-cat="all">전체 보기 (全部)</button>
+                <button onclick="filterPronunciation('liaison')" class="pron-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50" data-cat="liaison">연음 법칙 (连音规则)</button>
+                <button onclick="filterPronunciation('palatal')" class="pron-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50" data-cat="palatal">구개음화 ㄷ/ㅌ+이 (腭化)</button>
+                <button onclick="filterPronunciation('nasal')" class="pron-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50" data-cat="nasal">비음화 & 받침 (鼻音化/收音)</button>
+            </div>
+
+            <div id="pronunciation-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-2">
+            <p>© 2026 한중 브릿지 (韩中桥梁) - 중국인 학습자 맞춤형 한국어 교육 플랫폼</p>
+            <p>Web Speech API 기반 인터랙티브 학습</p>
+        </div>
+    </footer>
+
+    <!-- 애플리케이션 핵심 로직 (Vanilla JavaScript) -->
+    <script>
+        /* -----------------------------------------------------------
+           0. 전역 상태 & 유틸리티 (XP, 토스트, 한/중 토글, TTS)
+        ----------------------------------------------------------- */
+        let userXP = 0;
+        let showChinese = true;
+
+        function addXP(amount, reason) {
+            userXP += amount;
+            document.getElementById('xp-display').innerText = userXP;
+            const level = Math.floor(userXP / 100) + 1;
+            document.getElementById('level-display').innerText = level;
+            showToast(`+${amount} XP 획득! (${reason})`, 'success');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function toggleChineseUI() {
+            showChinese = !showChinese;
+            document.body.classList.toggle('hide-cn', !showChinese);
+            const btnText = document.getElementById('lang-toggle-text');
+            btnText.innerText = showChinese ? '한/中 병기 ON' : '한국어 전용';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active', 'text-indigo-600');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-600');
+        }
+
+        function speakText(text, rate = 0.9) {
+            if (!('speechSynthesis' in window)) {
+                showToast('이 브라우저는 음성 합성을 지원하지 않습니다.', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ko-KR';
+            utterance.rate = rate;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /* -----------------------------------------------------------
+           1. 모듈 1: 한자어 동형이의어 데이터 & 퀴즈
+        ----------------------------------------------------------- */
+        const hanjaData = [
+            {
+                word: "공부",
+                hanja: "工夫",
+                koMeaning: "학문이나 기술을 배우고 익힘 (学习)",
+                cnMeaning: "시간, 틈, 노력, 무술 (时间 / 空闲 / 功夫)",
+                diffNote: "한국어 '공부하다'는 중국어의 '学习(xuéxí)'입니다. 중국어로 '내일 공부 있어'라고 하면 '내일 시간이 있어'가 되므로 주의하세요!",
+                diffNoteCn: "韩语的“공부하다”就是汉语的“学习”。千万不要把汉语的“没工夫(没时间)”直译成“공부가 없다”！",
+                exampleKo: "저는 매일 도서관에서 한국어를 공부해요.",
+                exampleCn: "我每天在图书馆学习韩语。"
+            },
+            {
+                word: "방심",
+                hanja: "放心",
+                koMeaning: "주위를 기울이지 않고 마음을 놓음 (掉以轻心 / 大意)",
+                cnMeaning: "안심하다, 마음을 놓다 (安心)",
+                diffNote: "한국어에서 '방심하다'는 부정적 뉘앙스(주의를 게을리하다)로 쓰입니다. 중국어의 '放心'은 한국어로 '안심하다(安心)'라고 해야 합니다.",
+                diffNoteCn: "韩语的“방심하다”是贬义词，意思是“大意、掉以轻心”。汉语的“放心”在韩语里应该说“안심하다(安心)”。",
+                exampleKo: "시험이 쉽다고 방심하면 안 돼요.",
+                exampleCn: "不能因为考试简单就掉以轻心。"
+            },
+            {
+                word: "애인",
+                hanja: "爱人",
+                koMeaning: "서로 사랑하여 사귀는 사람, 연인 (恋人 / 男朋友·女朋友)",
+                cnMeaning: "배우자, 남편 또는 아내 (配偶 / 丈夫·妻子)",
+                diffNote: "한국에서 결혼한 배우자에게 '제 애인입니다'라고 소개하면 불륜으로 오해받을 수 있습니다! 배우자는 '남편/아내'라고 부르세요.",
+                diffNoteCn: "在韩国，如果向别人介绍自己的配偶为“애인”，会被误以为是婚外情人！介绍配偶请用“남편(丈夫)”或“아내(妻子)”。",
+                exampleKo: "주말에 애인과 같이 영화를 볼 거예요.",
+                exampleCn: "周末我要和恋人一起看电影。"
+            },
+            {
+                word: "수고",
+                hanja: "辛苦",
+                koMeaning: "일을 하느라고 힘을 들이고 애씀 (辛苦 / 劳驾)",
+                cnMeaning: "고생스럽다, 힘들다 (劳累 / 辛苦)",
+                diffNote: "한국어 '수고하세요'는 윗사람에게 쓰면 실례가 될 수 있습니다. 직장 상사나 교수님께는 '고생하셨습니다' 또는 '안녕히 계세요'를 쓰세요.",
+                diffNoteCn: "注意！韩语的“수고하세요”不能对长辈或上司说（会显得不礼貌）。对上司请用“고생하셨습니다”或“먼저 들어가겠습니다”。",
+                exampleKo: "오늘 하루도 정말 수고 많았어요!",
+                exampleCn: "今天一天也真的辛苦了！（对平辈或晚辈）"
+            },
+            {
+                word: "긴장",
+                hanja: "紧张",
+                koMeaning: "마음을 조이고 정신을 바짝 차림 (心理紧张 / 激动)",
+                cnMeaning: "심리적 긴장 + 물자·시간이 부족함 (心理紧张 / 供应不足)",
+                diffNote: "한국어 '긴장하다'는 오직 심리적 상태에만 쓰입니다. '돈이 부족하다/시간이 촉박하다'는 뜻으로는 쓰지 않습니다.",
+                diffNoteCn: "韩语的“긴장하다”仅用于心理状态（如考试紧张），不能像汉语那样说“时间紧张”或“资金紧张”。",
+                exampleKo: "면접 보기 전이라서 너무 긴장돼요.",
+                exampleCn: "因为马上要面试了，所以非常紧张。"
+            },
+            {
+                word: "거래",
+                hanja: "去来",
+                koMeaning: "상업적 매매나 왕래 (交易 / 往来)",
+                cnMeaning: "가고 옴 (来去)",
+                diffNote: "한국어에서 '거래'는 주로 비즈니스 매매나 은행 거래(계좌 이체 등)를 의미합니다.",
+                diffNoteCn: "韩语的“거래”主要指商业“交易”或银行账户往来，而不是单纯的“来去”。",
+                exampleKo: "이 회사와 오랫동안 거래하고 있습니다.",
+                exampleCn: "我们和这家公司进行了很长时间的业务往来。"
+            }
+        ];
+
+        function renderHanjaCards() {
+            const query = document.getElementById('hanja-search').value.toLowerCase();
+            const grid = document.getElementById('hanja-cards-grid');
+            grid.innerHTML = '';
+
+            const filtered = hanjaData.filter(item =>
+                item.word.includes(query) ||
+                item.hanja.includes(query) ||
+                item.koMeaning.toLowerCase().includes(query) ||
+                item.cnMeaning.toLowerCase().includes(query)
+            );
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 p-5 card-hover flex flex-col justify-between space-y-4';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div class="flex items-baseline gap-2.5">
+                                <h3 class="text-2xl font-black text-indigo-700">${item.word}</h3>
+                                <span class="text-base font-bold text-slate-400 cn-text">(${item.hanja})</span>
+                            </div>
+                            <button onclick="speakText('${item.word}')" class="w-9 h-9 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition" title="단어 발음 듣기">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 text-xs">
+                            <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+                                <span class="font-bold text-indigo-700 block mb-0.5">🇰🇷 한국어 뜻</span>
+                                <p class="text-slate-700 font-medium">${item.koMeaning}</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-100">
+                                <span class="font-bold text-rose-700 block mb-0.5 cn-text">🇨🇳 중국어 뜻 (注意差异)</span>
+                                <p class="text-slate-700 font-medium cn-text">${item.cnMeaning}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs space-y-1">
+                            <p class="text-amber-900 font-medium"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i> ${item.diffNote}</p>
+                            <p class="text-amber-800/90 cn-sub cn-text">${item.diffNoteCn}</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl">
+                        <div class="text-xs space-y-0.5">
+                            <p class="font-bold text-slate-800">${item.exampleKo}</p>
+                            <p class="text-slate-500 cn-sub cn-text">${item.exampleCn}</p>
+                        </div>
+                        <button onclick="speakText('${item.exampleKo}')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-indigo-600 text-xs font-semibold shadow-sm transition">
+                            <i class="fa-solid fa-play mr-1"></i> 예문
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        const m1Quizzes = [
+            {
+                q: "다음 중 중국인 친구가 한국에 와서 '내일 공부(工夫) 있어요?'라고 물었을 때, 원래 의도했을 가능성이 가장 높은 뜻은?",
+                qCn: "中国朋友问“내일 공부 있어요?”时，他原本最想表达的意思是什么？",
+                options: ["내일 시험이 있어요?", "내일 시간(여유)이 있어요?", "내일 도서관에 가요?", "내일 숙제가 많아요?"],
+                answer: 1,
+                exp: "중국어 '工夫(gōngfu)'는 '시간, 틈'이라는 뜻이 있어 '내일 시간 있어요?'를 잘못 직역한 표현입니다."
+            },
+            {
+                q: "한국 직장 상사(부장님)가 퇴근할 때 가장 적절한 인사말은?",
+                qCn: "韩国公司上司（部长）下班时，最恰当的问候语是？",
+                options: ["부장님, 수고하세요!", "부장님, 방심하세요!", "부장님, 고생 많으셨습니다. 안녕히 가세요.", "부장님, 내일 애인 보세요!"],
+                answer: 2,
+                exp: "'수고하세요'는 윗사람에게 쓰면 실례가 됩니다. 윗사람에게는 '고생하셨습니다' 또는 '안녕히 가세요'를 사용해야 합니다."
+            },
+            {
+                q: "한국어에서 '결혼한 배우자(남편/아내)'를 다른 사람에게 소개할 때 올바른 표현은?",
+                qCn: "在韩国向别人介绍自己“已婚的配偶”时，正确的表达是？",
+                options: ["제 애인입니다.", "제 남편/아내입니다.", "제 긴장입니다.", "제 방심입니다."],
+                answer: 1,
+                exp: "한국어 '애인(爱人)'은 결혼 전 연인(남자친구/여자친구)을 뜻하므로 배우자에게 사용하면 큰 오해를 부릅니다."
+            },
+            {
+                q: "다음 중 한국어 '방심(放心)'이 올바르게 쓰인 문장은?",
+                qCn: "下列哪一句中韩语“방심(放心)”的用法是正确的？",
+                options: ["부모님께서 방심하실 수 있게 빨리 연락드리자.", "감기가 다 나았다고 방심하다가 다시 감기에 걸렸어요.", "이번 계약은 우리 회사를 믿고 방심하세요.", "시험에 합격했으니 이제 방심해도 돼요."],
+                answer: 1,
+                exp: "한국어 '방심하다'는 '주의를 게을리하다(掉以轻心)'라는 뜻이므로 2번이 맞습니다. 나머지 상황에서는 '안심하다(安心)'를 써야 합니다."
+            }
+        ];
+        let currentM1QuizIdx = 0;
+
+        function toggleModule1View(view) {
+            const dictView = document.getElementById('m1-view-dict');
+            const quizView = document.getElementById('m1-view-quiz');
+            const btnDict = document.getElementById('m1-btn-dict');
+            const btnQuiz = document.getElementById('m1-btn-quiz');
+
+            if (view === 'dict') {
+                dictView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                btnDict.className = 'px-4 py-2 rounded-xl bg-white text-indigo-700 font-bold text-sm shadow';
+                btnQuiz.className = 'px-4 py-2 rounded-xl bg-indigo-500/50 hover:bg-indigo-500 text-white font-semibold text-sm border border-indigo-400/50 transition';
+            } else {
+                dictView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                btnQuiz.className = 'px-4 py-2 rounded-xl bg-white text-indigo-700 font-bold text-sm shadow';
+                btnDict.className = 'px-4 py-2 rounded-xl bg-indigo-500/50 hover:bg-indigo-500 text-white font-semibold text-sm border border-indigo-400/50 transition';
+                renderM1Quiz();
+            }
+        }
+
+        function renderM1Quiz() {
+            const qObj = m1Quizzes[currentM1QuizIdx];
+            document.getElementById('m1-quiz-progress').innerText = `${currentM1QuizIdx + 1} / ${m1Quizzes.length}`;
+            const body = document.getElementById('m1-quiz-body');
+
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <p class="text-base font-bold text-slate-800">${qObj.q}</p>
+                        <p class="text-xs text-slate-500 cn-sub cn-text mt-1">${qObj.qCn}</p>
+                    </div>
+                    <div class="space-y-2.5" id="m1-options">
+                        ${qObj.options.map((opt, idx) => `
+                            <button onclick="checkM1Quiz(${idx})" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/50 text-sm font-medium transition flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="m1-quiz-feedback" class="hidden p-4 rounded-xl text-sm"></div>
+                </div>
+            `;
+        }
+
+        function checkM1Quiz(selectedIdx) {
+            const qObj = m1Quizzes[currentM1QuizIdx];
+            const feedback = document.getElementById('m1-quiz-feedback');
+            const buttons = document.querySelectorAll('#m1-options button');
+            buttons.forEach(b => b.disabled = true);
+
+            feedback.classList.remove('hidden');
+            if (selectedIdx === qObj.answer) {
+                buttons[selectedIdx].classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-800');
+                feedback.className = 'p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2';
+                feedback.innerHTML = `
+                    <p class="font-bold"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> 정답입니다! (回答正确)</p>
+                    <p class="text-xs">${qObj.exp}</p>
+                    <button onclick="nextM1Quiz()" class="mt-2 px-4 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">다음 문제 ➔</button>
+                `;
+                addXP(20, '동형이의어 퀴즈 정답');
+            } else {
+                buttons[selectedIdx].classList.add('bg-rose-50', 'border-rose-500', 'text-rose-800');
+                buttons[qObj.answer].classList.add('bg-emerald-50', 'border-emerald-500');
+                feedback.className = 'p-4 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900 space-y-2';
+                feedback.innerHTML = `
+                    <p class="font-bold"><i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> 아쉽네요! 다시 확인해보세요.</p>
+                    <p class="text-xs">${qObj.exp}</p>
+                    <button onclick="nextM1Quiz()" class="mt-2 px-4 py-1.5 bg-slate-700 text-white rounded-lg text-xs font-bold">다음 문제 ➔</button>
+                `;
+            }
+        }
+
+        function nextM1Quiz() {
+            currentM1QuizIdx = (currentM1QuizIdx + 1) % m1Quizzes.length;
+            renderM1Quiz();
+        }
+
+        /* -----------------------------------------------------------
+           2. 모듈 2: 어순 & 조사 문장 조립기
+        ----------------------------------------------------------- */
+        const sentencePuzzles = [
+            {
+                cn: "我 每天 在图书馆 喝 咖啡。",
+                pinyin: "Wǒ měitiān zài túshūguǎn hē kāfēi.",
+                tag: "장소 조사 '에서' vs '에' & 목적격 '를'",
+                answer: ["저는", "매일", "도서관에서", "커피를", "마셔요."],
+                blocks: ["저는", "매일", "도서관에서", "도서관에", "커피를", "커피가", "마셔요."],
+                explanationKo: "행동이 일어나는 장소 뒤에는 '에'가 아니라 '에서(도서관에서)'를 씁니다. 또한 '커피'에는 받침이 없으므로 목적격 조사 '를'이 붙습니다.",
+                explanationCn: "动作发生的场所后面要用“에서(도서관에서)”，而不是“에”。另外“커피”没有收音，所以宾格助词用“를”。语序为：主语+时间+场所+宾语+谓语。"
+            },
+            {
+                cn: "昨天 朋友 买了 韩国 书。",
+                pinyin: "Zuótiān péngyou mǎile Hánguó shū.",
+                tag: "주격 조사 '가' & 목적격 조사 '을'",
+                answer: ["어제", "친구가", "한국", "책을", "샀어요."],
+                blocks: ["어제", "친구가", "친구를", "한국", "책을", "책를", "샀어요."],
+                explanationKo: "'친구'는 받침이 없으므로 주격 조사 '가'를 쓰고, '책'은 받침(ㄱ)이 있으므로 목적격 조사 '을'을 씁니다.",
+                explanationCn: "“친구”没有收音，主格助词用“가”；“책”有收音(ㄱ)，所以宾格助词必须用“을”而不是“를”。"
+            },
+            {
+                cn: "我 周末 去 韩国 餐厅。",
+                pinyin: "Wǒ zhōumò qù Hánguó cāntīng.",
+                tag: "방향/목적지 조사 '에' & SOV 어순",
+                answer: ["저는", "주말에", "한국", "식당에", "가요."],
+                blocks: ["저는", "주말에", "한국", "식당에", "식당에서", "가요."],
+                explanationKo: "'가다/오다'처럼 이동의 목적지를 나타낼 때는 '에서'가 아닌 '에(식당에)'를 사용합니다.",
+                explanationCn: "与“가다(去)/오다(来)”等表示移动方向的动词搭配时，目的地后面要用“에(식당에)”，不能用“에서”。"
+            },
+            {
+                cn: "弟弟 现在 在 房间里 睡觉。",
+                pinyin: "Dìdi xiànzài zài fángjiān lǐ shuìjiào.",
+                tag: "주격 조사 '이' & 장소 조사 '에서'",
+                answer: ["동생이", "지금", "방에서", "자요."],
+                blocks: ["동생이", "동생가", "지금", "방에서", "방에", "자요."],
+                explanationKo: "'동생'은 받침(ㅇ)이 있으므로 주격 조사 '이'를 사용합니다. '자다'라는 행동이 일어나는 공간이므로 '방에서'가 맞습니다.",
+                explanationCn: "“동생”有收音(ㅇ)，所以主格助词用“이”。“睡觉”是在房间里进行的动作，场所助词用“에서”。"
+            }
+        ];
+
+        let currentPuzzleIdx = 0;
+        let selectedBlocks = [];
+
+        function renderSentencePuzzle() {
+            const p = sentencePuzzles[currentPuzzleIdx];
+            selectedBlocks = [];
+            document.getElementById('m2-level-badge').innerText = `문제 ${currentPuzzleIdx + 1} / ${sentencePuzzles.length}`;
+            document.getElementById('m2-grammar-tag').innerText = `핵심 포인트: ${p.tag}`;
+            document.getElementById('m2-cn-sentence').innerText = p.cn;
+            document.getElementById('m2-cn-pinyin').innerText = p.pinyin;
+            document.getElementById('m2-feedback').classList.add('hidden');
+
+            updateAnswerArea();
+
+            const shuffled = [...p.blocks].sort(() => Math.random() - 0.5);
+            const bank = document.getElementById('m2-word-bank');
+            bank.innerHTML = '';
+
+            shuffled.forEach((word, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `word-btn-${idx}`;
+                btn.className = 'px-4 py-2.5 bg-white border-2 border-slate-200 hover:border-indigo-500 rounded-xl font-bold text-slate-800 text-sm shadow-sm transition active:scale-95';
+                btn.innerText = word;
+                btn.onclick = () => selectWordBlock(word, btn);
+                bank.appendChild(btn);
+            });
+        }
+
+        function selectWordBlock(word, btnElement) {
+            if (btnElement.disabled) return;
+            btnElement.disabled = true;
+            btnElement.classList.add('opacity-30', 'cursor-not-allowed');
+            selectedBlocks.push({ word, btnId: btnElement.id });
+            updateAnswerArea();
+        }
+
+        function removeSelectedBlock(index) {
+            const removed = selectedBlocks.splice(index, 1)[0];
+            const btn = document.getElementById(removed.btnId);
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-30', 'cursor-not-allowed');
+            }
+            updateAnswerArea();
+        }
+
+        function updateAnswerArea() {
+            const area = document.getElementById('m2-answer-area');
+            if (selectedBlocks.length === 0) {
+                area.innerHTML = `<span class="text-sm text-slate-400 mx-auto">아래 단어와 조사 블록을 순서대로 클릭하세요 (请按顺序点击下方词块)</span>`;
+                return;
+            }
+            area.innerHTML = selectedBlocks.map((item, idx) => `
+                <button onclick="removeSelectedBlock(${idx})" class="px-3.5 py-2 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-sm hover:bg-rose-500 transition flex items-center gap-1.5" title="클릭하여 취소">
+                    <span>${item.word}</span>
+                    <i class="fa-solid fa-xmark text-[10px] opacity-75"></i>
+                </button>
+            `).join('');
+        }
+
+        function resetCurrentPuzzle() {
+            renderSentencePuzzle();
+        }
+
+        function nextSentencePuzzle() {
+            currentPuzzleIdx = (currentPuzzleIdx + 1) % sentencePuzzles.length;
+            renderSentencePuzzle();
+        }
+
+        function checkSentencePuzzle() {
+            const p = sentencePuzzles[currentPuzzleIdx];
+            const userSentence = selectedBlocks.map(b => b.word).join(' ');
+            const correctSentence = p.answer.join(' ');
+            const feedback = document.getElementById('m2-feedback');
+
+            if (selectedBlocks.length === 0) {
+                showToast('단어 블록을 먼저 선택해주세요!', 'error');
+                return;
+            }
+
+            feedback.classList.remove('hidden');
+            if (userSentence === correctSentence) {
+                feedback.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 space-y-2';
+                feedback.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-base"><i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> 완벽합니다! (完全正确！)</span>
+                        <button onclick="speakText('${correctSentence}')" class="px-3 py-1 bg-white rounded-lg border border-emerald-200 text-emerald-700 text-xs font-bold shadow-sm">
+                            <i class="fa-solid fa-volume-high mr-1"></i> 문장 듣기
+                        </button>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800">정답: ${correctSentence}</p>
+                    <p class="text-xs text-slate-700">${p.explanationKo}</p>
+                    <p class="text-xs text-emerald-800 cn-sub cn-text">${p.explanationCn}</p>
+                    <div class="pt-2">
+                        <button onclick="nextSentencePuzzle()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow">다음 문장 도전하기 ➔</button>
+                    </div>
+                `;
+                addXP(25, '어순 & 조사 문장 조립 성공');
+            } else {
+                feedback.className = 'rounded-xl p-4 border border-rose-200 bg-rose-50 text-rose-900 space-y-2';
+                feedback.innerHTML = `
+                    <p class="font-bold text-sm"><i class="fa-solid fa-circle-exclamation text-rose-600 mr-1.5"></i> 어순이나 조사를 다시 확인해보세요! (语序或助词有误)</p>
+                    <p class="text-xs text-slate-700">힌트: ${p.explanationKo}</p>
+                    <p class="text-xs text-rose-800 cn-sub cn-text">提示: ${p.explanationCn}</p>
+                `;
+            }
+        }
+
+        /* -----------------------------------------------------------
+           3. 모듈 3: 상황별 높임말 변환기 (내장 스마트 엔진 + API 옵션)
+        ----------------------------------------------------------- */
+        const builtInHonorificDB = {
+            "老师，你吃饭了吗？": {
+                formal: "선생님, 식사하셨습니까?",
+                polite: "선생님, 식사하셨어요?",
+                casual: "(친구에게) 밥 먹었어?",
+                explanationKo: "한국어에서는 윗사람(선생님, 부모님, 상사)에게 '밥 먹었어요?'라고 직접 묻지 않고, '밥'의 높임말인 '진지/식사'와 '먹다'의 높임 동사인 '드시다/하시다'를 사용해야 합니다.",
+                explanationCn: "在韩语中，对长辈或老师问“吃饭了吗”不能直译为“밥 먹었어요?”，必须使用敬语词汇“식사(餐食)”和敬语动词“하시다(吃/用)”，说成“식사하셨어요?”或“식사하셨습니까?”。"
+            },
+            "부장님, 이 서류 좀 봐줘.": {
+                formal: "부장님, 이 서류 좀 검토해 주시겠습니까?",
+                polite: "부장님, 이 서류 좀 봐주시겠어요?",
+                casual: "(동료/친구에게) 이 서류 좀 봐줘.",
+                explanationKo: "직장 상사(부장님)에게 '봐줘'라고 반말을 쓰면 큰 실례가 됩니다. '주다'의 높임 표현인 '주시다'와 정중한 요청 어미 '-겠어요/-겠습니까'를 결합해야 자연스럽습니다.",
+                explanationCn: "对公司上司(部长)绝对不能用非敬语“봐줘”。请求上司帮忙时，要用敬语补助动词“주시다”搭配委婉疑问句型“-겠어요?”或“-겠습니까?”。"
+            },
+            "我想在韩国公司工作，但是韩语太难了。": {
+                formal: "저는 한국 회사에서 일하고 싶습니다만, 한국어가 너무 어렵습니다.",
+                polite: "저는 한국 회사에서 일하고 싶은데, 한국어가 너무 어려워요.",
+                casual: "나는 한국 회사에서 일하고 싶은데, 한국어가 너무 어려워.",
+                explanationKo: "'일하다'라는 행동이 일어나는 장소이므로 '한국 회사에'가 아니라 '한국 회사에서'를 씁니다. 또한 '한국어'에는 받침이 없으므로 주격 조사 '가'를 붙입니다.",
+                explanationCn: "“工作”是在公司里进行的动作，场所助词必须用“에서(한국 회사에서)”而不是“에”。另外“한국어”没有收音，主格助词要用“가”。"
+            },
+            "不好意思，请问洗手间在哪里？": {
+                formal: "실례합니다만, 화장실이 어디에 있습니까?",
+                polite: "실례지만, 화장실이 어디에 있어요?",
+                casual: "미안한데, 화장실 어디에 있어?",
+                explanationKo: "처음 만난 사람이나 점원에게 길을 물을 때는 '미안합니다'보다 '실례합니다 / 실례지만(劳驾/打扰一下)'을 쓰는 것이 훨씬 세련된 표현입니다.",
+                explanationCn: "向陌生人或店员问路时，韩语一般不说“미안합니다(对不起)”，而用“실례합니다 / 실례지만(打扰一下/劳驾)”更加地道礼貌。"
+            }
+        };
+
+        function fillAndRunHonorific(text) {
+            document.getElementById('ai-input-text').value = text;
+            analyzeHonorifics();
+        }
+
+        function generateLocalFallbackHonorific(input, context) {
+            // 입력 문장에 따른 규칙 기반 스마트 변환
+            const clean = input.replace(/[.?!。？！]+$/, '').trim();
+            const isQuestion = /[?？]|까요|나요|니|냐|吗|么|呢|几|哪|谁|什么/.test(input);
+
+            if (builtInHonorificDB[input] || builtInHonorificDB[clean]) {
+                return builtInHonorificDB[input] || builtInHonorificDB[clean];
+            }
+
+            // 한국어 입력의 간단한 어미 변환 처리
+            if (/[가-힣]/.test(clean)) {
+                let base = clean
+                    .replace(/(해줘|해 줘|봐줘|봐 줘)$/, '해 주시')
+                    .replace(/(먹었어|먹었니)$/, '식사하셨')
+                    .replace(/(갔어|갔니)$/, '가셨')
+                    .replace(/(왔어|왔니)$/, '오셨')
+                    .replace(/(했어요|했어|했니|했습니다)$/, '하셨')
+                    .replace(/(가요|가|갑니다)$/, '가')
+                    .replace(/(해요|해|합니다)$/, '하');
+
+                const formal = isQuestion ? `${base}습니까?` : `${base}습니다.`;
+                const polite = isQuestion ? `${base}어요?` : `${base}어요.`;
+                const casual = clean;
+
+                return {
+                    formal,
+                    polite,
+                    casual,
+                    explanationKo: `선택하신 상황('${context}')에서는 상대방을 높이는 선어말어미 '-(으)시-'와 정중한 종결어미('-습니다/-어요')를 사용하는 것이 중요합니다.`,
+                    explanationCn: `在您选择的对话场景下，韩语需要通过敬语词尾“-(으)시-”以及终结词尾“-습니다(正式)”或“-어요(礼貌口语)”来体现对听话人的尊重。`
+                };
+            }
+
+            // 기타 중국어 자유 문장 입력 시 안내 템플릿
+            return {
+                formal: `"${clean}" → (격식체 예시) 말씀하신 내용을 정중하게 전달드립니다.`,
+                polite: `"${clean}" → (해요체 예시) 말씀하신 내용을 부드럽게 전달해요.`,
+                casual: `"${clean}" → (반말 예시) 내가 한 말을 편하게 전달해.`,
+                explanationKo: "자유로운 중국어 문장을 실시간 AI로 번역·첨삭하려면 좌측 '개인 Gemini API 키 연결'란에 키를 입력해 주세요. 상단의 4가지 대표 예시 버튼은 API 키 없이도 즉시 상세 분석을 확인할 수 있습니다.",
+                explanationCn: "如需对任意输入的中文长句进行实时AI翻译与语法纠错，请在左侧“개인 Gemini API 키 연결”中填入API密钥；点击上方4个典型示例按钮无需密钥即可直接查看详细解析！"
+            };
+        }
+
+        async function analyzeHonorifics() {
+            const inputText = document.getElementById('ai-input-text').value.trim();
+            const context = document.getElementById('ai-context-select').value;
+            const userApiKey = document.getElementById('user-api-key').value.trim();
+
+            if (!inputText) {
+                showToast('변환할 중국어 또는 한국어 문장을 입력해주세요.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('ai-submit-btn');
+            const emptyState = document.getElementById('ai-empty-state');
+            const loadingState = document.getElementById('ai-loading-state');
+            const resultContainer = document.getElementById('ai-result-container');
+            const modeBadge = document.getElementById('ai-mode-badge');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            emptyState.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+
+            // 1) 개인 API 키가 입력된 경우 Gemini API 호출
+            if (userApiKey) {
+                try {
+                    const systemPrompt = `당신은 중국인 학습자를 전문으로 가르치는 한국어 교육 튜터입니다. 입력된 문장을 대화 상황에 맞게 하십시오체, 해요체, 반말 3가지로 변환하고 중국인 학습자가 주의할 포인트를 한국어와 중국어(간체)로 해설해주세요.`;
+                    const payload = {
+                        contents: [{ parts: [{ text: `입력 문장: "${inputText}"\n대화 상황: ${context}` }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    formal: { type: "STRING" },
+                                    polite: { type: "STRING" },
+                                    casual: { type: "STRING" },
+                                    explanationKo: { type: "STRING" },
+                                    explanationCn: { type: "STRING" }
+                                },
+                                required: ["formal", "polite", "casual", "explanationKo", "explanationCn"]
+                            }
+                        }
+                    };
+
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(userApiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error('API 호출 실패');
+                    const data = await res.json();
+                    const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+                    modeBadge.innerText = 'Gemini AI 실시간 분석';
+                    renderHonorificResult(parsed);
+                    addXP(30, 'AI 높임말 튜터 학습 완료');
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60');
+                    return;
+                } catch (e) {
+                    showToast('API 키 오류로 내장 스마트 튜터 모드로 전환합니다.', 'info');
+                }
+            }
+
+            // 2) API 키가 없거나 실패 시 내장 스마트 튜터 엔진으로 즉시 응답
+            setTimeout(() => {
+                const parsed = generateLocalFallbackHonorific(inputText, context);
+                modeBadge.innerText = '내장 스마트 튜터 모드';
+                renderHonorificResult(parsed);
+                addXP(20, '높임말 변환 학습 완료');
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }, 350);
+        }
+
+        function renderHonorificResult(parsed) {
+            document.getElementById('res-formal').innerText = parsed.formal;
+            document.getElementById('res-polite').innerText = parsed.polite;
+            document.getElementById('res-casual').innerText = parsed.casual;
+            document.getElementById('res-explanation-ko').innerText = parsed.explanationKo;
+            document.getElementById('res-explanation-cn').innerText = parsed.explanationCn;
+
+            document.getElementById('ai-loading-state').classList.add('hidden');
+            document.getElementById('ai-result-container').classList.remove('hidden');
+        }
+
+        /* -----------------------------------------------------------
+           4. 모듈 4: 발음 & 연음 트레이너 (TTS & 음성 인식)
+        ----------------------------------------------------------- */
+        const pronunciationData = [
+            {
+                category: "liaison",
+                catName: "연음 법칙 (连音规则)",
+                written: "한국어",
+                spoken: "[한구거]",
+                pinyinHint: "han-gu-geo (不是 han-guk-eo)",
+                meaning: "韩国语 / 韩语",
+                ruleKo: "받침 'ㄱ' 뒤에 모음 'ㅓ'가 오면, 받침 'ㄱ'이 뒤 음절 첫소리로 옮겨가 [거]로 발음됩니다.",
+                ruleCn: "收音“ㄱ”后面遇到元音“ㅓ”时，收音“ㄱ”直接移到后面音节的声母位置，连读为 [한구거]。"
+            },
+            {
+                category: "liaison",
+                catName: "연음 법칙 (连音规则)",
+                written: "먹어요",
+                spoken: "[머거요]",
+                pinyinHint: "meo-geo-yo",
+                meaning: "吃 (敬语)",
+                ruleKo: "받침 'ㄱ'이 뒤의 모음 'ㅓ'와 결합하여 자연스럽게 이어서 발음됩니다. 끊어서 [먹-어-요]라고 읽지 않도록 주의하세요.",
+                ruleCn: "收音“ㄱ”与后面的元音“어”自然连读为 [머거요]，切忌生硬地断开读成 [먹-어-요]。"
+            },
+            {
+                category: "palatal",
+                catName: "구개음화 (腭化现象)",
+                written: "같이",
+                spoken: "[가치]",
+                pinyinHint: "ga-chi (近似汉语“卡奇”的轻音)",
+                meaning: "一起",
+                ruleKo: "받침 'ㅌ' 뒤에 모음 'ㅣ'가 오면, 소리가 변해 [치]로 발음됩니다. [가티]라고 발음하지 않습니다.",
+                ruleCn: "收音“ㅌ”后面遇到元音“ㅣ”时，发生腭化现象，读作 [가치]，绝对不能读成 [가티]！"
+            },
+            {
+                category: "palatal",
+                catName: "구개음화 (腭化现象)",
+                written: "굳이",
+                spoken: "[구지]",
+                pinyinHint: "gu-ji",
+                meaning: "偏偏 / 执意",
+                ruleKo: "받침 'ㄷ' 뒤에 모음 'ㅣ'가 오면 [지]로 발음됩니다.",
+                ruleCn: "收音“ㄷ”后面遇到元音“ㅣ”时，腭化为 [지]，整体读作 [구지]。"
+            },
+            {
+                category: "nasal",
+                catName: "비음화 (鼻音化)",
+                written: "감사합니다",
+                spoken: "[감사함니다]",
+                pinyinHint: "gam-sa-ham-ni-da",
+                meaning: "谢谢",
+                ruleKo: "받침 'ㅂ' 뒤에 비음 'ㄴ'이 오면, 'ㅂ'이 'ㅁ' 소리로 바뀌어 [함니다]로 부드럽게 발음됩니다.",
+                ruleCn: "收音“ㅂ”后面遇到鼻音“ㄴ”时，“ㅂ”同化为鼻音“ㅁ”，所以读作 [감사함니다]，而不是 [합-니-다]。"
+            },
+            {
+                category: "nasal",
+                catName: "비음화 (鼻音化)",
+                written: "작년",
+                spoken: "[장년]",
+                pinyinHint: "jang-nyeon",
+                meaning: "去年",
+                ruleKo: "받침 'ㄱ' 뒤에 'ㄴ'이 오면, 'ㄱ'이 받침 'ㅇ' 소리로 변해 [장년]으로 발음됩니다.",
+                ruleCn: "收音“ㄱ”后面遇到“ㄴ”时，“ㄱ”鼻音化为收音“ㅇ”，读作 [장년]。"
+            }
+        ];
+
+        let currentPronCat = 'all';
+
+        function filterPronunciation(cat) {
+            currentPronCat = cat;
+            document.querySelectorAll('.pron-filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'pron-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+                } else {
+                    btn.className = 'pron-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
+                }
+            });
+            renderPronunciationCards();
+        }
+
+        function renderPronunciationCards() {
+            const grid = document.getElementById('pronunciation-grid');
+            grid.innerHTML = '';
+
+            const list = currentPronCat === 'all'
+                ? pronunciationData
+                : pronunciationData.filter(item => item.category === currentPronCat);
+
+            list.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 p-5 card-hover flex flex-col justify-between space-y-4';
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">${item.catName}</span>
+                            <span class="text-xs text-slate-400 cn-text">${item.meaning}</span>
+                        </div>
+
+                        <div class="flex items-center justify-around bg-slate-50 rounded-xl p-4 border border-slate-100">
+                            <div class="text-center">
+                                <span class="text-[11px] text-slate-400 block">표기 (拼写)</span>
+                                <span class="text-2xl font-black text-slate-800">${item.written}</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-right-long text-emerald-500 text-xl"></i>
+                            <div class="text-center">
+                                <span class="text-[11px] text-emerald-600 font-bold block">실제 발음 (实际发音)</span>
+                                <span class="text-2xl font-black text-emerald-600">${item.spoken}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-center text-xs font-mono text-slate-500 bg-slate-100/80 py-1 rounded-lg">
+                            발음 팁: ${item.pinyinHint}
+                        </p>
+
+                        <div class="text-xs space-y-1 text-slate-600">
+                            <p>${item.ruleKo}</p>
+                            <p class="text-slate-500 cn-sub cn-text">${item.ruleCn}</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
+                        <button onclick="speakText('${item.written}', 0.85)" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-volume-high"></i> 원어민 발음 듣기
+                        </button>
+                        <button onclick="startSpeechCheck('${item.written}', 'pron-res-${idx}')" class="flex-1 py-2.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-microphone text-coral-500"></i> 따라 말하기
+                        </button>
+                    </div>
+                    <div id="pron-res-${idx}" class="hidden text-xs p-2.5 rounded-lg text-center font-medium"></div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function startSpeechCheck(targetWord, resultElementId) {
+            const resEl = document.getElementById(resultElementId);
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                resEl.classList.remove('hidden');
+                resEl.className = 'text-xs p-2.5 rounded-lg text-center font-medium bg-indigo-50 text-indigo-700';
+                resEl.innerHTML = `<i class="fa-solid fa-check mr-1"></i> 발음 연습 완료! (当前浏览器不支持麦克风识别，已记录练习)`;
+                addXP(10, `'${targetWord}' 발음 연습`);
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ko-KR';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            resEl.classList.remove('hidden');
+            resEl.className = 'text-xs p-2.5 rounded-lg text-center font-medium bg-amber-50 text-amber-700 animate-pulse';
+            resEl.innerHTML = `<i class="fa-solid fa-microphone-lines mr-1"></i> 지금 "${targetWord}"라고 말해보세요... (请朗读)`;
+
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const spoken = event.results[0][0].transcript.replace(/\s+/g, '');
+                const target = targetWord.replace(/\s+/g, '');
+                resEl.classList.remove('animate-pulse');
+
+                if (spoken.includes(target) || target.includes(spoken)) {
+                    resEl.className = 'text-xs p-2.5 rounded-lg text-center font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    resEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 훌륭해요! 인식된 발음: "${spoken}"`;
+                    addXP(15, `'${targetWord}' 발음 테스트 통과`);
+                } else {
+                    resEl.className = 'text-xs p-2.5 rounded-lg text-center font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    resEl.innerHTML = `인식된 소리: "${spoken}" — 연음에 주의해서 다시 한번 시도해보세요!`;
+                }
+            };
+
+            recognition.onerror = () => {
+                resEl.classList.remove('animate-pulse');
+                resEl.className = 'text-xs p-2.5 rounded-lg text-center font-medium bg-slate-100 text-slate-600';
+                resEl.innerHTML = `마이크 권한이 없거나 음성이 감지되지 않았습니다. 원어민 발음을 듣고 따라 읽어보세요!`;
+            };
+        }
+
+        // 페이지 로드 시 모든 모듈 초기화
+        window.onload = function () {
+            renderHanjaCards();
+            renderSentencePuzzle();
+            renderPronunciationCards();
+        };
+    </script>
+</body>
+</html>
